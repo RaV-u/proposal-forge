@@ -3,91 +3,96 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Stack: HTML + CSS + JS](https://img.shields.io/badge/stack-HTML%20%2B%20CSS%20%2B%20JS-orange.svg)](app/index.html)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![No build step](https://img.shields.io/badge/build-none-blue.svg)](app/index.html)
 
-**Коммерческое предложение за 30 секунд.** Открытый генератор КП для фрилансеров и небольших агентств: живой предпросмотр, расчёт стоимости, экспорт в HTML, печать в PDF и **работающая регистрация с личным кабинетом**. Без сервера и без внешних зависимостей.
+[Русская версия](README.ru.md)
 
-Лендинг собран как печатная газета: жёсткие рамки, бегущая строка, крупная типографика и два калькулятора. Генератор — тёмная IT-панель с моноширинными подписями и вкладками настроек: язык, страна, темы и цвет.
+A static commercial proposal generator for freelancers and small studios. Fill in the client, scope and price on the left; get a printable document on the right. Export it as a standalone HTML file or print it to PDF.
 
-[Лендинг](https://nononamix-web.github.io/proposal-forge/) · [Генератор](https://nononamix-web.github.io/proposal-forge/app/) · [Монетизация](docs/MONETIZATION.md) · [Свой домен .ru/.com](docs/DOMAIN.md)
+[Source](https://github.com/nononamix-web/proposal-forge) · [Landing page](https://nononamix-web.github.io/proposal-forge/) · [Open generator](https://nononamix-web.github.io/proposal-forge/app/) · [Examples](examples/) · [Monetization notes](docs/MONETIZATION.md)
 
-![Интерфейс ProposalForge](assets/preview.png)
+![ProposalForge interface](assets/preview.png)
 
-## Проблема
+## The problem
 
-Фрилансер тратит 20–40 минут на каждое коммерческое предложение: структура, цена, скидки, условия, оформление. При пяти заявках в неделю это 2–3 часа впустую. Готовые конструкторы либо требуют подписку, либо слишком тяжёлые.
+Writing the same proposal from scratch takes 20–40 minutes: structure, price, discount, tax, terms, formatting. With five enquiries a week that is a few hours gone. Existing builders either ask for a subscription or need a server.
 
-## Решение
+## What it does
 
-Один экран: слева поля, справа — живой документ. Всё считается на месте. Приложение работает из локального файла и хранит черновик в `localStorage`; в демо-режиме регистрации данные никуда не отправляются, а для реальных писем можно подключить свой `PF_MAIL_ENDPOINT`.
+- Live preview while you type. No "Refresh" button.
+- Fixed price or rate × hours, plus discount, tax and currency (RUB, USD, EUR, KZT, BYN, GBP).
+- Deliverables and milestones as plain lines; the document formats them into lists and a timeline.
+- Four document themes: classic, medieval, IT neon, risograph. Plus a custom accent color.
+- Settings in one dialog: document language (RU/EN), working country, currency, tax, theme, accent and app theme.
+- Country presets set currency and tax; everything is saved with the proposal.
+- Four niche templates: design, development, consulting, construction.
+- Export as one self-contained HTML file, copy the markup, or print to PDF.
+- Draft autosave and a "Fill example" button.
+- Signup with a six-digit code. In demo mode the code is shown on screen; passwords are hashed with PBKDF2 + salt via Web Crypto and never leave the browser.
+- Local account: saved proposals, open and delete, autosave on every edit.
+- Two calculators on the landing page: price from rate/hours and rate from a target monthly income.
+- User input is escaped before it is inserted into the document.
 
-## Что умеет
+## Run it
 
-- Живой предпросмотр КП при любом изменении полей.
-- Расчёт стоимости: фиксированная цена или ставка × часы, скидка %, налог/НДС %, валюта (RUB, USD, EUR, KZT).
-- Автоматический список задач и таймлайн «этап — срок».
-- **Настройки в одном окне**: язык документа и интерфейса (RU/EN), страна работы (Россия, Казахстан, Беларусь, США, Европа, Великобритания), четыре темы документа, акцентный цвет и тема приложения.
-- Страна автоматически подставляет валюту и ставку налога; всё сохраняется вместе с КП.
-- Готовые шаблоны под ниши: дизайн, разработка, консалтинг, стройка.
-- Экспорт автономным HTML-файлом, копирование разметки, печать в PDF.
-- Автосохранение черновика, кнопка «Заполнить примером».
-- **Регистрация с кодом на почту** (в демо-режиме код показывается на экране): пароль хэшируется через PBKDF2 + соль (Web Crypto), данные остаются в браузере.
-- **Личный кабинет**: история КП, открытие и удаление, автоматическое сохранение каждый раз при редактировании.
-- Два калькулятора на лендинге: прямой («ставка × часы − скидка») и обратный («какая ставка нужна для желаемого дохода»).
-- Экранирование пользовательского ввода перед вставкой в документ.
-
-## Быстрый старт
-
-Ничего устанавливать не нужно:
+No install, no build, no dependencies:
 
 ```powershell
 Start-Process "app\index.html"
 ```
 
-Или просто откройте `app/index.html` двойным щелчком. Поддерживается любой современный браузер.
+Or open `app/index.html` in any modern browser. The hosted version is at <https://nononamix-web.github.io/proposal-forge/app/>.
 
-Пример готового документа лежит в [`examples/sample-kp.html`](examples/sample-kp.html).
+Ready-made exported documents:
 
-По умолчанию код подтверждения показывается на экране — это демо-режим, который работает без сервера. Чтобы код приходил на почту, подключите свой endpoint по инструкции в [`docs/EMAIL.md`](docs/EMAIL.md).
+- [`examples/sample-kp.html`](examples/sample-kp.html) — classic theme, Russian.
+- [`examples/medieval-kp.html`](examples/medieval-kp.html) — medieval theme, Russian.
+- [`examples/english-kp.html`](examples/english-kp.html) — risograph theme, English, USD.
 
-## Деплой на GitHub Pages
+## Email codes
 
-Проект опубликован по адресу:
+By default the confirmation code appears on screen so the flow works without a server. To send real email, define `window.PF_MAIL_ENDPOINT` before `assets/auth.js`; the endpoint receives `POST {"email":"...","code":"000000"}`. See [docs/EMAIL.md](docs/EMAIL.md).
 
-- Лендинг: https://nononamix-web.github.io/proposal-forge/
-- Генератор: https://nononamix-web.github.io/proposal-forge/app/
+## GitHub Pages
 
-Источник Pages — ветка `main`, корень репозитория. Файл `.nojekyll` уже лежит в корне — GitHub Pages не будет пропускать файлы через Jekyll.
+The site is published from `main`, repository root:
 
-Для собственного домена `.ru` или `.com` добавьте `CNAME` и настройте DNS по инструкции в [`docs/DOMAIN.md`](docs/DOMAIN.md).
+- Landing page: <https://nononamix-web.github.io/proposal-forge/>
+- Generator: <https://nononamix-web.github.io/proposal-forge/app/>
 
-Локально подготовить всё к публикации можно командой:
+`.nojekyll` is in the root, so Pages serves the files as-is. For a custom `.ru` or `.com` domain, add a `CNAME` and set the DNS records described in [docs/DOMAIN.md](docs/DOMAIN.md).
+
+To prepare a local checkout for publishing, run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\publish.ps1
 ```
 
-Она проверит плейсхолдеры, создаст коммит и выведет готовые команды для привязки remote. Если Git не установлен — скрипт скажет об этом. Скачать: https://git-scm.com/download/win
+It checks repository links, makes a commit and prints the remote commands. Git is only needed for publishing, not for using the app.
 
-## Структура
+## Repository layout
 
 ```text
 proposal-forge/
-├── index.html              # лендинг с калькулятором и кабинетом
+├── index.html              # landing page with two calculators and account panel
 ├── app/
-│   └── index.html          # генератор (без сборки и зависимостей)
+│   └── index.html          # generator, no build and no dependencies
 ├── assets/
-│   ├── auth.js             # регистрация, вход и история КП
+│   ├── auth.js             # signup, login, proposal history
 │   ├── logo.svg
 │   └── preview.png
 ├── examples/
-│   └── sample-kp.html      # пример экспортированного КП
+│   ├── README.md           # index of examples
+│   ├── sample-kp.html      # classic theme, RU
+│   ├── medieval-kp.html    # medieval theme, RU
+│   └── english-kp.html     # risograph theme, EN
 ├── docs/
-│   ├── MONETIZATION.md     # как на этом заработать
-│   ├── ROADMAP.md          # что дальше
-│   ├── DOMAIN.md           # как подключить .ru или .com
-│   └── EMAIL.md            # как получать код подтверждения на почту
+│   ├── MONETIZATION.md
+│   ├── ROADMAP.md
+│   ├── DOMAIN.md           # custom .ru/.com domain
+│   └── EMAIL.md            # real confirmation emails
 ├── publish.ps1
-├── set-domain.ps1          # создаёт файл CNAME для домена
+├── set-domain.ps1          # writes CNAME for a custom domain
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── LICENSE
@@ -95,18 +100,14 @@ proposal-forge/
 └── .nojekyll
 ```
 
-## Монетизация
+## Monetization
 
-Базовая версия бесплатна по MIT. Деньги — на сервисной обвязке: подписка на шаблоны и лимиты, white-label перепродажа, B2B для агентств. Подробный разбор с цифрами и каналами трафика — в [docs/MONETIZATION.md](docs/MONETIZATION.md).
+The core is free under MIT. Paid extras are templates, limits and white-label reuse; there is no payment gateway in this repo. Details in [docs/MONETIZATION.md](docs/MONETIZATION.md).
 
-## Планы
+## Roadmap and contributions
 
-См. [docs/ROADMAP.md](docs/ROADMAP.md). Коротко: шаблоны, PDF без диалога печати, LLM-помощник, счётчик КП с paywall, лендинг с приёмом платежей.
+See [docs/ROADMAP.md](docs/ROADMAP.md). Pull requests are welcome; open an issue for larger changes ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
-## Участие
+## License
 
-PR приветствуются — см. [CONTRIBUTING.md](CONTRIBUTING.md). Для больших изменений сначала откройте issue.
-
-## Лицензия
-
-[MIT](LICENSE) — можно использовать, изменять и продавать, включая коммерческие проекты, с сохранением уведомления об авторстве.
+[MIT](LICENSE). You can use, modify and sell it, including in commercial projects, as long as the copyright notice is kept.

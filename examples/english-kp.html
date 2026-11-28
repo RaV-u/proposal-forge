@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commercial proposal — landing page rebuild</title>
+<style>body{margin:0;background:#eef2f7}.paper-wrap{max-width:820px;margin:32px auto;padding:0 16px}
+  #paper {
+    --accent: #2563eb;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --bg: #ffffff;
+    --soft: #f8fafc;
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 54px 58px 44px;
+    box-shadow: 0 18px 50px rgba(15,23,42,.13);
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  #paper[data-theme="classic"] {
+    --accent: #2563eb;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --bg: #ffffff;
+    --soft: #f8fafc;
+  }
+  #paper[data-theme="medieval"] {
+    --accent: #8b1e1e;
+    --ink: #3b2412;
+    --muted: #7a5a38;
+    --line: #c8a97a;
+    --bg: #f2e2c4;
+    --soft: #e9d4ae;
+    font-family: Georgia, "Times New Roman", serif;
+    border: 8px double #8b1e1e;
+    border-radius: 2px;
+  }
+  #paper[data-theme="medieval"] .p-logo { border-radius: 2px; border: 2px solid var(--ink); background: transparent; color: var(--accent); font-family: Georgia, serif; }
+  #paper[data-theme="medieval"] .p-rule { height: 6px; border-radius: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  #paper[data-theme="medieval"] .p-h1::first-letter { font-size: 1.5em; color: var(--accent); }
+  #paper[data-theme="medieval"] .p-price { border: 2px solid var(--line); }
+  #paper[data-theme="neon"] {
+    --accent: #22d3ee;
+    --ink: #e2e8f0;
+    --muted: #94a3b8;
+    --line: #1e3a5f;
+    --bg: #070b16;
+    --soft: #0f1a2e;
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    background-image: linear-gradient(rgba(34,211,238,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,.045) 1px, transparent 1px);
+    background-size: 28px 28px;
+    border: 1px solid #164e63;
+    box-shadow: 0 0 40px rgba(34,211,238,.18);
+  }
+  #paper[data-theme="neon"] .p-logo { border-radius: 4px; background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+  #paper[data-theme="neon"] .p-h1 { text-shadow: 0 0 18px rgba(34,211,238,.35); }
+  #paper[data-theme="neon"] .p-total span:last-child { text-shadow: 0 0 14px rgba(34,211,238,.5); }
+  #paper[data-theme="neon"] .p-doc-title::before { content: "> "; }
+  #paper[data-theme="neon"] .p-rule { box-shadow: 0 0 12px var(--accent); }
+  #paper[data-theme="riso"] {
+    --accent: #ff4d3d;
+    --ink: #16110d;
+    --muted: #5f554b;
+    --line: #d9cfc0;
+    --bg: #fff8e7;
+    --soft: #ffe9d6;
+    font-family: Impact, "Arial Black", "Segoe UI", sans-serif;
+    background-image: radial-gradient(rgba(255,77,61,.09) 1px, transparent 1px);
+    background-size: 7px 7px;
+  }
+  #paper[data-theme="riso"] .p-h1 { font-weight: 900; text-transform: uppercase; letter-spacing: -.02em; }
+  #paper[data-theme="riso"] .p-logo { border-radius: 2px; color: #fff8e7; }
+  #paper[data-theme="riso"] .p-price { border-width: 3px; }
+  #paper[data-theme="riso"] .p-total span:last-child { text-transform: uppercase; }
+  #paper * { box-sizing: border-box; }
+  .p-top { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; }
+  .p-brand { display: flex; gap: 12px; align-items: center; }
+  .p-logo {
+    width: 44px; height: 44px;
+    flex: 0 0 44px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    display: grid; place-items: center;
+    font-size: 15px; font-weight: 800;
+  }
+  .p-from { font-weight: 700; font-size: 15px; }
+  .p-contact { color: var(--muted); font-size: 12px; }
+  .p-doc { text-align: right; }
+  .p-doc-title { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); font-weight: 800; }
+  .p-meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .p-rule { height: 3px; width: 54px; background: var(--accent); border-radius: 3px; margin: 30px 0 22px; }
+  .p-to { color: var(--muted); font-size: 13px; }
+  .p-to b { color: var(--ink); font-weight: 650; }
+  .p-h1 { font-size: 30px; line-height: 1.22; letter-spacing: -.03em; margin: 8px 0 14px; font-weight: 750; }
+  .p-lead { color: var(--muted); font-size: 14px; margin: 0 0 28px; line-height: 1.7; }
+  .p-section { margin: 0 0 28px; }
+  .p-h2 {
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); font-weight: 800;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .p-list { margin: 0; padding-left: 20px; }
+  .p-list li { margin-bottom: 7px; padding-left: 3px; }
+  .p-list li::marker { color: var(--accent); font-weight: 700; }
+  .p-stage { display: flex; gap: 16px; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+  .p-stage:last-child { border-bottom: 0; }
+  .p-stage-term { color: var(--muted); white-space: nowrap; font-size: 13px; }
+  .p-price {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .p-price-row { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; color: var(--muted); font-size: 13px; }
+  .p-price-row span:last-child { color: var(--ink); }
+  .p-total {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+    border-top: 1px solid var(--line);
+    margin-top: 10px; padding-top: 12px;
+    font-weight: 750;
+  }
+  .p-total span:first-child { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .p-total span:last-child { font-size: 24px; color: var(--accent); }
+  .p-note { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  .p-terms { color: var(--muted); font-size: 13px; }
+  .p-sign { margin-top: 34px; display: flex; justify-content: space-between; gap: 20px; align-items: flex-end; }
+  .p-sign-line { border-top: 1px solid var(--line); padding-top: 8px; min-width: 220px; color: var(--muted); font-size: 12px; }
+  .p-sign-line b { display: block; color: var(--ink); font-size: 13px; }
+  .p-foot { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+  @media print {
+    body { background: #fff !important; }
+    body * { visibility: hidden; }
+    #paper, #paper * { visibility: visible; }
+    #paper {
+      position: absolute; left: 0; top: 0;
+      width: 100%; max-width: none;
+      margin: 0; padding: 14mm 16mm;
+      box-shadow: none; border-radius: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .editor, .toolbar, .toast { display: none !important; }
+    .app, .stage, .paper-wrap { display: block; padding: 0; margin: 0; min-height: 0; }
+    .p-section, .p-price { break-inside: avoid; }
+  }
+</style>
+</head>
+<body><div class="paper-wrap">
+<article id="paper" data-theme="riso" style="--accent: #ff4d3d;">
+<div class="p-top">
+<div class="p-brand">
+<div class="p-logo">OW</div>
+<div>
+<div class="p-from">Owen Webb</div>
+<div class="p-contact">owen@webb.studio &nbsp;·&nbsp; webb.studio</div>
+</div>
+</div>
+<div class="p-doc">
+<div class="p-doc-title">Commercial proposal</div>
+<div class="p-meta">November 28, 2026</div>
+<div class="p-meta">until December 31, 2026</div>
+</div>
+</div>
+<div class="p-rule"></div>
+<div class="p-to">Prepared for: <b>Northline Ltd</b> &nbsp;·&nbsp; Dana Reed, marketing</div>
+<h1 class="p-h1">Landing page rebuild and analytics</h1>
+<div class="p-lead">The landing page gets visits but few enquiries. The first screen does not say what you sell, and there is no data on where people leave. I will rewrite the first screen, simplify the structure and set up event tracking.</div>
+<section class="p-section"><h2 class="p-h2">What will be done</h2><ol class="p-list">
+<li>Audit of the current page and three competitors</li>
+<li>Wireframe of the new first screen</li>
+<li>UI design in Figma</li>
+<li>Responsive build</li>
+<li>Event tracking and a simple dashboard</li>
+</ol></section>
+<section class="p-section"><h2 class="p-h2">Timeline</h2>
+<div class="p-stage"><span>Audit and wireframe</span><span class="p-stage-term">3–5 working days</span></div>
+<div class="p-stage"><span>Design</span><span class="p-stage-term">5–7 days</span></div>
+<div class="p-stage"><span>Build and analytics</span><span class="p-stage-term">5 days</span></div>
+<div class="p-stage"><span>Total</span><span class="p-stage-term">about 3 weeks</span></div>
+</section>
+<section class="p-price"><h2 class="p-h2" style="border:0;padding:0;margin-bottom:8px">Cost</h2>
+<div class="p-price-row"><span>Fixed price</span><span>$5,000</span></div>
+<div class="p-price-row"><span>Discount 5%</span><span>−$250</span></div>
+<div class="p-total"><span>Total</span><span>$4,750</span></div>
+<div class="p-note">50% deposit after wireframe approval, 50% on handover. Invoice within 2 working days.</div>
+</section>
+<div class="p-sign">
+<div class="p-sign-line"><b>Owen Webb</b>Signature and date</div>
+<div class="p-sign-line" style="min-width:180px"><b>Northline Ltd</b>Approved</div>
+</div>
+<div class="p-foot">Proposal prepared November 28, 2026 · Owen Webb</div>
+</article>
+</div></body>
+</html>

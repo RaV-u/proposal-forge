@@ -29,7 +29,7 @@ if (-not (Test-Path '.git')) {
 
 Show-Step 'Добавление файлов и коммит'
 git add -A
-git commit -m "Release ProposalForge v1.3.1: liquid glass settings and GitHub Pages"
+git commit -m "Release ProposalForge v1.3.3: English README, repo metadata, extra examples"
 
 Show-Step 'Готово. Привяжите remote и запушите:'
 Write-Host '  git remote add origin https://github.com/nononamix-web/proposal-forge.git' -ForegroundColor White

@@ -2,6 +2,15 @@
 
 Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/). Проект следует [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.3.3] — 2026-11-28
+
+### Добавлено
+
+- Английский `README.md`; русская версия перенесена в `README.ru.md`.
+- Два новых примера экспортированного КП: `examples/medieval-kp.html` (тема «Средневековье») и `examples/english-kp.html` (тема «Ризография», английский, USD).
+- Указатель примеров `examples/README.md`.
+- Описание и 17 топиков репозитория на GitHub для поиска.
+
 ## [1.3.2] — 2026-11-28
 
 ### Изменено
