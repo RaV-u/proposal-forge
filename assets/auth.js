@@ -263,7 +263,7 @@
     dialog.id = 'pf-auth-dialog';
     dialog.innerHTML = '' +
       '<div class="pf-inner">' +
-        '<div class="pf-top"><div><div class="pf-kicker">Личный кабинет</div><div class="pf-title" id="pf-heading">Войти в аккаунт</div></div>' +
+        '<div class="pf-top"><div><div class="pf-kicker">Кабинет</div><div class="pf-title" id="pf-heading">Вход</div></div>' +
         '<button class="pf-x" id="pf-close" type="button" aria-label="Закрыть">×</button></div>' +
         '<div class="pf-form" id="pf-form-wrap">' +
           '<div id="pf-credentials">' +
@@ -286,12 +286,12 @@
             '<button class="pf-submit" id="pf-verify" type="button">Подтвердить код</button>' +
             '<button class="pf-resend" id="pf-resend" type="button">Отправить код снова</button>' +
           '</div>' +
-          '<div class="pf-note">Пароль хранится только в этом браузере в виде PBKDF2-хэша с солью. Демо-режим показывает код на экране; для реальных писем подключите PF_MAIL_ENDPOINT.</div>' +
+          '<div class="pf-note">Пароль не уходит из браузера. В демо код виден сразу; настоящие письма — через PF_MAIL_ENDPOINT.</div>' +
         '</div>' +
         '<div class="pf-account" id="pf-account-wrap">' +
           '<div class="pf-user"><b id="pf-user-name"></b><span id="pf-user-email"></span></div>' +
           '<button class="pf-logout" id="pf-logout" type="button">Выйти из аккаунта</button>' +
-          '<div class="pf-note">Ваши коммерческие предложения доступны на этой странице и в генераторе.</div>' +
+          '<div class="pf-note">КП из генератора видны здесь.</div>' +
         '</div>' +
       '</div>';
     document.body.appendChild(dialog);
@@ -345,8 +345,8 @@
       codeStep.classList.add('show');
       heading.textContent = 'Подтверждение';
       if (result.demo) {
-        codeMsg.innerHTML = 'Демо-режим: код для <b>' + escapeHtml(result.email) + '</b>: <b>' +
-          escapeHtml(result.code) + '</b><br>Он скопирован в буфер — вставьте его ниже.';
+        codeMsg.innerHTML = 'Демо: код для <b>' + escapeHtml(result.email) + '</b> — <b>' +
+          escapeHtml(result.code) + '</b><br>Уже в буфере, вставьте ниже.';
         try { navigator.clipboard.writeText(result.code); } catch (e) {}
       } else {
         codeMsg.textContent = 'Код отправлен на ' + result.email + '. Проверьте почту.';
@@ -367,7 +367,7 @@
       nameField.style.display = mode === 'register' ? '' : 'none';
       confirmField.style.display = mode === 'register' ? '' : 'none';
       submitBtn.textContent = mode === 'register' ? 'Отправить код' : 'Войти';
-      heading.textContent = mode === 'register' ? 'Новый аккаунт' : 'Войти в аккаунт';
+      heading.textContent = mode === 'register' ? 'Новый аккаунт' : 'Вход';
       errorEl.textContent = '';
       resetToForm();
     }
@@ -392,8 +392,8 @@
       var name = document.getElementById('pf-name').value;
       var confirm = document.getElementById('pf-confirm').value;
       errorEl.textContent = '';
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errorEl.textContent = 'Введите корректный email'; return; }
-      if (password.length < 8) { errorEl.textContent = 'Пароль должен быть не короче 8 символов'; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errorEl.textContent = 'Проверьте email'; return; }
+      if (password.length < 8) { errorEl.textContent = 'Минимум 8 символов'; return; }
       if (mode === 'register') {
         if (!name.trim()) { errorEl.textContent = 'Укажите имя'; return; }
         if (password !== confirm) { errorEl.textContent = 'Пароли не совпадают'; return; }
@@ -477,12 +477,12 @@
 
   function renderProposals(container, user) {
     if (!user) {
-      container.innerHTML = '<div class="pf-empty">Войдите в аккаунт, чтобы видеть свои коммерческие предложения.</div>';
+      container.innerHTML = '<div class="pf-empty">Войдите — тут появятся ваши КП.</div>';
       return;
     }
     var items = listProposals();
     if (!items.length) {
-      container.innerHTML = '<div class="pf-empty">Пока нет сохранённых КП. Откройте генератор и создайте первое.</div>';
+      container.innerHTML = '<div class="pf-empty">Пока пусто. Соберите первое КП в генераторе.</div>';
       return;
     }
     var html = '<div class="pf-list">';
