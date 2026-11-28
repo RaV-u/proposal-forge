@@ -12,7 +12,7 @@
 
 Лендинг собран как печатная газета: жёсткие рамки, бегущая строка, крупная типографика и два калькулятора. Генератор — тёмная IT-панель с моноширинными подписями и вкладками настроек: язык, страна, темы и цвет.
 
-[Исходник](https://github.com/nononamix-web/proposal-forge) · [Лендинг](https://nononamix-web.github.io/proposal-forge/) · [Генератор](https://nononamix-web.github.io/proposal-forge/app/) · [Монетизация](docs/MONETIZATION.md) · [Свой домен .ru/.com](docs/DOMAIN.md) · [Как внести вклад](CONTRIBUTING.md) · [Безопасность](SECURITY.md) · [Установка на рабочий стол](docs/DESKTOP.md)
+[Исходник](https://github.com/nononamix-web/proposal-forge) · [Лендинг](https://nononamix-web.github.io/proposal-forge/) · [Генератор](https://nononamix-web.github.io/proposal-forge/app/) · [Схема работы](docs/ARCHITECTURE.md) · [Планы](docs/ROADMAP.md) · [Монетизация](docs/MONETIZATION.md) · [Свой домен .ru/.com](docs/DOMAIN.md) · [Как внести вклад](CONTRIBUTING.md) · [Безопасность](SECURITY.md) · [Установка на рабочий стол](docs/DESKTOP.md)
 
 ![Интерфейс ProposalForge](assets/preview.png)
 
@@ -102,6 +102,7 @@ proposal-forge/
 ├── docs/
 │   ├── MONETIZATION.md     # как на этом заработать
 │   ├── ROADMAP.md          # что дальше
+│   ├── ARCHITECTURE.md     # Mermaid-схемы данных, PWA и публикации
 │   ├── DOMAIN.md           # как подключить .ru или .com
 │   ├── EMAIL.md            # как получать код подтверждения на почту
 │   └── DESKTOP.md          # установка на рабочий стол
@@ -129,7 +130,7 @@ proposal-forge/
 
 ## Планы
 
-См. [docs/ROADMAP.md](docs/ROADMAP.md). Коротко: шаблоны, PDF без диалога печати, LLM-помощник, счётчик КП с paywall, лендинг с приёмом платежей.
+См. [docs/ROADMAP.md](docs/ROADMAP.md). Коротко: книга клиентов, блоки условий, JSON-бэкап, номера и статусы КП, пользовательские шаблоны, горячие клавиши.
 
 ## Участие
 

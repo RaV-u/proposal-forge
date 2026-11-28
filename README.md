@@ -11,7 +11,7 @@ Choose language and country right on the first screen of the [landing page](http
 
 A static commercial proposal generator for freelancers and small studios. Fill in the client, scope and price on the left; get a printable document on the right. Export it as a standalone HTML file or print it to PDF.
 
-[Source](https://github.com/nononamix-web/proposal-forge) · [Landing page](https://nononamix-web.github.io/proposal-forge/) · [Open generator](https://nononamix-web.github.io/proposal-forge/app/) · [Examples](examples/) · [Monetization notes](docs/MONETIZATION.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Desktop install](docs/DESKTOP.md)
+[Source](https://github.com/nononamix-web/proposal-forge) · [Landing page](https://nononamix-web.github.io/proposal-forge/) · [Open generator](https://nononamix-web.github.io/proposal-forge/app/) · [Examples](examples/) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Monetization notes](docs/MONETIZATION.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Desktop install](docs/DESKTOP.md)
 
 ![ProposalForge interface](assets/preview.png)
 
@@ -98,6 +98,7 @@ proposal-forge/
 ├── docs/
 │   ├── MONETIZATION.md
 │   ├── ROADMAP.md
+│   ├── ARCHITECTURE.md     # Mermaid diagrams of data, PWA, publishing
 │   ├── DOMAIN.md           # custom .ru/.com domain
 │   ├── EMAIL.md            # real confirmation emails
 │   └── DESKTOP.md          # install as a desktop app
