@@ -1,6 +1,10 @@
-# Examples
+# Examples / Примеры
 
 These are standalone HTML files exported from the generator. Open any of them directly in a browser; styles are embedded, so nothing else is needed.
+
+Это автономные HTML-файлы, экспортированные из генератора. Откройте любой прямо в браузере — стили встроены, ничего доустанавливать не нужно.
+
+Both languages are represented: Russian proposals use RUB, the English one uses USD. / Оба языка представлены: русские КП в рублях, английское — в долларах.
 
 | File | Theme | Language | Currency |
 | --- | --- | --- | --- |

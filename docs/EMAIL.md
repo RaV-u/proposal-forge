@@ -8,7 +8,7 @@
 
 ```html
 <script>window.PF_MAIL_ENDPOINT = 'https://ваш-сервис/send-code';</script>
-<script src="assets/auth.js"></script>
+<script src="../assets/auth.js"></script>
 ```
 
 Endpoint получает `POST` с JSON:

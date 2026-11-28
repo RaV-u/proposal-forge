@@ -129,6 +129,15 @@
   }
   .toolbar-title { font: 700 12px Consolas, "Courier New", monospace; color: var(--cy); margin-right: auto; }
   .toolbar-title::before { content: "> "; color: var(--lime); }
+  .quick-field { display: flex; align-items: center; gap: 6px; }
+  .quick-field span { font: 700 10px Consolas, "Courier New", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .quick-select {
+    background: #0f1a2e; color: var(--cy); border: 1px solid var(--line);
+    border-radius: 8px; padding: 7px 8px; font: 700 11px Consolas, "Courier New", monospace;
+    cursor: pointer;
+  }
+  body[data-ui="light"] .quick-field span { color: #64748b; }
+  body[data-ui="light"] .quick-select { background: #f8fafc; color: #0f766e; }
   .paper-wrap { max-width: 820px; margin: 0 auto; }
   .toast {
     position: fixed;
@@ -504,6 +513,8 @@
   <main class="stage">
     <div class="toolbar">
       <div class="toolbar-title" data-i18n="preview">Предпросмотр</div>
+      <label class="quick-field"><span data-i18n="quickLangLabel">Язык</span><select class="quick-select" id="quickLang" aria-label="Language"><option value="ru">RU</option><option value="en">EN</option></select></label>
+      <label class="quick-field"><span data-i18n="quickCountryLabel">Страна</span><select class="quick-select" id="quickCountry" aria-label="Country"><option value="RU">🇷🇺 RU</option><option value="KZ">🇰🇿 KZ</option><option value="BY">🇧🇾 BY</option><option value="US">🇺🇸 US</option><option value="EU">🇪🇺 EU</option><option value="GB">🇬🇧 GB</option></select></label>
       <button class="btn" id="settingsBtn" type="button" data-i18n="settingsBtn">⚙ Настройки</button>
       <button class="btn primary" id="copyBtn" data-i18n="copy">Копировать HTML</button>
       <button class="btn" id="downloadBtn" data-i18n="download">Скачать .html</button>
@@ -635,7 +646,7 @@
       currency: 'Валюта', rate: 'Ставка / час', hours: 'Часов', discountLabel: 'Скидка, %',
       taxLabel: 'Налог / НДС, %', paymentTerms: 'Условия оплаты', designTheme: 'Оформление',
       themeLabel: 'Тема', accentLabel: 'Акцент', sample: 'Заполнить примером', clear: 'Очистить',
-      preview: 'Предпросмотр', settingsBtn: '⚙ Настройки', copy: 'Копировать HTML',
+      preview: 'Предпросмотр', settingsBtn: '⚙ Настройки', quickLangLabel: 'Язык', quickCountryLabel: 'Страна', copy: 'Копировать HTML',
       download: 'Скачать .html', print: 'Печать / PDF', account: 'Аккаунт', myKp: 'Мои КП', home: '← На главную',
       settings: 'Настройки', setTabDoc: 'Документ', setTabUi: 'Интерфейс', languageSection: 'Язык и страна', language: 'Язык документа', country: 'Страна работы',
       countryHint: 'Страна подставляет валюту и налог. Можно поправить руками.',
@@ -663,7 +674,7 @@
       currency: 'Currency', rate: 'Rate / hour', hours: 'Hours', discountLabel: 'Discount, %',
       taxLabel: 'Tax / VAT, %', paymentTerms: 'Payment terms', designTheme: 'Appearance',
       themeLabel: 'Theme', accentLabel: 'Accent', sample: 'Fill example', clear: 'Clear',
-      preview: 'Preview', settingsBtn: '⚙ Settings', copy: 'Copy HTML',
+      preview: 'Preview', settingsBtn: '⚙ Settings', quickLangLabel: 'Language', quickCountryLabel: 'Country', copy: 'Copy HTML',
       download: 'Download .html', print: 'Print / PDF', account: 'Account', myKp: 'My proposals', home: '← Home',
       settings: 'Settings', setTabDoc: 'Document', setTabUi: 'Interface', languageSection: 'Language and country', language: 'Document language', country: 'Working country',
       countryHint: 'Country sets currency and tax. Change them by hand if needed.',
@@ -1049,10 +1060,34 @@
     applyI18n();
     render();
     save();
+    syncQuickControls();
     settingsDialog.close();
     toast(tr('settings') + ': OK');
   }
 
+  var quickLang = document.getElementById('quickLang');
+  var quickCountry = document.getElementById('quickCountry');
+
+  function syncQuickControls() {
+    quickLang.value = document.querySelector('[data-field="language"]').value === 'en' ? 'en' : 'ru';
+    quickCountry.value = COUNTRIES[document.querySelector('[data-field="country"]').value] ? document.querySelector('[data-field="country"]').value : 'RU';
+  }
+
+  function applyQuickSettings() {
+    var lang = quickLang.value === 'en' ? 'en' : 'ru';
+    var country = COUNTRIES[quickCountry.value] ? quickCountry.value : 'RU';
+    document.querySelector('[data-field="language"]').value = lang;
+    document.querySelector('[data-field="country"]').value = country;
+    setCountryDefaults(country, lang);
+    applyI18n();
+    render();
+    save();
+    syncQuickControls();
+    if (window.PFAuth && PFAuth.setLang) PFAuth.setLang(lang);
+  }
+
+  quickLang.addEventListener('change', applyQuickSettings);
+  quickCountry.addEventListener('change', applyQuickSettings);
   document.getElementById('settingsBtn').addEventListener('click', openSettings);
   var setTabButtons = document.querySelectorAll('[data-set-tab]');
   for (var st = 0; st < setTabButtons.length; st++) {
@@ -1159,10 +1194,16 @@
   });
 
   document.getElementById('sampleBtn').addEventListener('click', function () {
+    var prevLang = document.querySelector('[data-field="language"]').value;
+    var prevCountry = document.querySelector('[data-field="country"]').value;
     fillForm(SAMPLE);
+    document.querySelector('[data-field="language"]').value = prevLang;
+    document.querySelector('[data-field="country"]').value = prevCountry;
+    setCountryDefaults(prevCountry, prevLang);
     applyI18n();
     render();
     save();
+    syncQuickControls();
     toast(tr('sample'));
   });
   document.getElementById('clearBtn').addEventListener('click', function () {
@@ -1172,8 +1213,10 @@
       taxLabel: current.taxLabel, theme: current.theme, accent: current.accent
     });
     fillForm(clean);
+    setCountryDefaults(current.country, current.language);
     render();
     save();
+    syncQuickControls();
     toast(tr('clear'));
   });
   document.getElementById('copyBtn').addEventListener('click', function () {
@@ -1191,12 +1234,28 @@
 
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  var initial = saved && typeof saved === 'object' ? Object.assign({}, SAMPLE, saved) : SAMPLE;
+  fillForm(initial);
+  var params = new URLSearchParams(location.search);
+  var localePref = null;
+  try { localePref = JSON.parse(localStorage.getItem('pf.locale.v1') || 'null'); } catch (e) {}
+  var urlLang = params.get('lang');
+  var urlCountry = params.get('country');
+  var startLang = (urlLang === 'en' || urlLang === 'ru') ? urlLang
+    : ((localePref && (localePref.lang === 'en' || localePref.lang === 'ru')) ? localePref.lang : initial.language);
+  var startCountry = COUNTRIES[urlCountry] ? urlCountry
+    : ((localePref && COUNTRIES[localePref.country]) ? localePref.country : initial.country);
+  document.querySelector('[data-field="language"]').value = startLang;
+  document.querySelector('[data-field="country"]').value = startCountry;
+  setCountryDefaults(startCountry, startLang);
   var initialUi = 'dark';
   try { initialUi = localStorage.getItem(UI_THEME_KEY) || 'dark'; } catch (e) {}
   applyUiTheme(initialUi);
-  fillForm(saved && typeof saved === 'object' ? Object.assign({}, SAMPLE, saved) : SAMPLE);
   applyI18n();
   render();
+  save();
+  syncQuickControls();
+  if (window.PFAuth && PFAuth.setLang) PFAuth.setLang(startLang);
 })();
 </script>
 </body>

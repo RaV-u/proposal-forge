@@ -84,6 +84,27 @@
   .btn.orange { background: var(--orange); color: var(--ink); }
   .btn.small { padding: 8px 12px; font-size: 12px; box-shadow: 3px 3px 0 var(--ink); }
   .nav [data-auth-state] { min-width: 78px; }
+  .locale-bar {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    margin: 0 0 26px; padding: 12px 14px;
+    border: 2px solid var(--ink); border-radius: 12px;
+    background: rgba(255,253,247,.74);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    box-shadow: 4px 4px 0 rgba(18,21,31,.12);
+  }
+  .locale-group { display: flex; align-items: center; gap: 8px; }
+  .locale-label { font: 700 10px "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .locale-seg { display: flex; border: 2px solid var(--ink); border-radius: 9px; overflow: hidden; }
+  .locale-seg button { border: 0; background: transparent; padding: 6px 12px; font: 800 11px "Courier New", monospace; cursor: pointer; }
+  .locale-seg button.active { background: var(--blue); color: #fff; }
+  .locale-bar select {
+    border: 2px solid var(--ink); border-radius: 9px;
+    background: #fffdf7; padding: 6px 10px;
+    font: 700 12px "Segoe UI", sans-serif; cursor: pointer;
+  }
+  .locale-hint { margin-left: auto; font-size: 11px; color: var(--muted); }
+  @media (max-width: 720px) { .locale-hint { margin-left: 0; width: 100%; } }
 
   .hero { padding: 70px 0 30px; position: relative; }
   .hero-grid { display: grid; grid-template-columns: 1.06fr .94fr; gap: 52px; align-items: center; }
@@ -278,27 +299,27 @@
 <body>
 
 <div class="ticker"><div class="ticker-track">
-  <span>КП ЗА 30 СЕКУНД</span><em>✳</em>
-  <span>СВОИ КП В БРАУЗЕРЕ</span><em>✳</em>
-  <span>БЕЗ СЕРВЕРА И БЕЗ ТАБЛИЦ</span><em>✳</em>
-  <span>КП ЗА 30 СЕКУНД</span><em>✳</em>
-  <span>СВОИ КП В БРАУЗЕРЕ</span><em>✳</em>
-  <span>БЕЗ СЕРВЕРА И БЕЗ ТАБЛИЦ</span><em>✳</em>
+  <span data-i18n="ticker1">КП ЗА 30 СЕКУНД</span><em>✳</em>
+  <span data-i18n="ticker2">СВОИ КП В БРАУЗЕРЕ</span><em>✳</em>
+  <span data-i18n="ticker3">БЕЗ СЕРВЕРА И БЕЗ ТАБЛИЦ</span><em>✳</em>
+  <span data-i18n="ticker1">КП ЗА 30 СЕКУНД</span><em>✳</em>
+  <span data-i18n="ticker2">СВОИ КП В БРАУЗЕРЕ</span><em>✳</em>
+  <span data-i18n="ticker3">БЕЗ СЕРВЕРА И БЕЗ ТАБЛИЦ</span><em>✳</em>
 </div></div>
 
 <header>
   <div class="wrap nav">
     <a class="logo" href="#top"><img src="assets/logo.svg" alt=""> ProposalForge</a>
     <nav class="nav-links">
-      <a href="#manifesto">Правила</a>
-      <a href="#features">Что внутри</a>
-      <a href="#demo">Счёт</a>
-      <a href="#account">Кабинет</a>
-      <a href="#prices">Цена</a>
+      <a href="#manifesto" data-i18n="navRules">Правила</a>
+      <a href="#features" data-i18n="navFeatures">Что внутри</a>
+      <a href="#demo" data-i18n="navCalc">Счёт</a>
+      <a href="#account" data-i18n="navAccount">Кабинет</a>
+      <a href="#prices" data-i18n="navPrice">Цена</a>
     </nav>
     <a class="btn small" href="https://github.com/nononamix-web/proposal-forge" target="_blank" rel="noopener">★ GitHub</a>
     <button class="btn small" type="button" data-auth-open data-auth-state>Войти</button>
-    <a class="btn small blue" href="app/index.html">Открыть →</a>
+    <a class="btn small blue" href="app/index.html" data-i18n="navOpen">Открыть →</a>
   </div>
 </header>
 
@@ -306,50 +327,71 @@
   <div class="wrap hero">
     <div class="hero-grid">
       <div>
-        <span class="eyebrow"><i></i> Для тех, кто третий раз копирует КП из старого файла</span>
-        <h1>КП за 30 секунд.<br>Без вдохновения<br><span class="mark">и без таблиц.</span></h1>
+        <div class="locale-bar">
+          <div class="locale-group">
+            <span class="locale-label" data-i18n="langLabel">Язык</span>
+            <div class="locale-seg" role="group" aria-label="Language">
+              <button type="button" data-locale-lang="ru" class="active">RU</button>
+              <button type="button" data-locale-lang="en">EN</button>
+            </div>
+          </div>
+          <label class="locale-group">
+            <span class="locale-label" data-i18n="countryLabel">Страна</span>
+            <select id="landCountry">
+              <option value="RU">🇷🇺 Россия</option>
+              <option value="KZ">🇰🇿 Казахстан</option>
+              <option value="BY">🇧🇾 Беларусь</option>
+              <option value="US">🇺🇸 США</option>
+              <option value="EU">🇪🇺 Европа</option>
+              <option value="GB">🇬🇧 Великобритания</option>
+            </select>
+          </label>
+          <span class="locale-hint" data-i18n="localeHint">Подставит валюту и налог в генераторе</span>
+        </div>
+        <span class="eyebrow"><i></i> <span data-i18n="heroEyebrow">Для тех, кто третий раз копирует КП из старого файла</span></span>
+        <h1><span data-i18n="heroH1a">КП за 30 секунд.</span><br><span data-i18n="heroH1b">Без вдохновения</span><br><span class="mark" data-i18n="heroH1c">и без таблиц.</span></h1>
         <svg class="scribble" viewBox="0 0 220 24" fill="none" aria-hidden="true"><path d="M2 17c40-12 84-13 128-5 25 5 52 8 88-2" stroke="#2f4bff" stroke-width="3" stroke-linecap="round"/><path d="M170 15l18-6-6 15" stroke="#2f4bff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <p class="hero-lead">Заполняешь поля — справа готовый документ: цена, этапы, условия. Сохраняется в кабинете, а не в «Новая папка (2)».</p>
+        <p class="hero-lead" data-i18n="heroLead">Заполняешь поля — справа готовый документ: цена, этапы, условия. Сохраняется в кабинете, а не в «Новая папка (2)».</p>
         <div class="hero-actions">
-          <a class="btn blue" href="app/index.html">Открыть генератор →</a>
-          <button class="btn" type="button" data-auth-open>Завести аккаунт</button>
+          <a class="btn blue" href="app/index.html" data-i18n="heroCta">Открыть генератор →</a>
+          <button class="btn" type="button" data-auth-open data-i18n="heroSignup">Завести аккаунт</button>
         </div>
       </div>
       <div class="hero-visual">
-        <div class="sticker"><div>−2 часа<small>тупой работы</small></div></div>
+        <div class="sticker"><div><span data-i18n="stickerTop">−2 часа</span><small data-i18n="stickerSmall">тупой работы</small></div></div>
         <div class="frame">
-          <div class="frame-bar"><i></i><i></i><i></i><span>proposalforge / генератор</span></div>
+          <div class="frame-bar"><i></i><i></i><i></i><span data-i18n="frameBar">proposalforge / генератор</span></div>
           <img src="assets/preview.png" alt="Интерфейс генератора коммерческих предложений">
         </div>
       </div>
     </div>
     <div class="stats">
-      <div class="stat"><b>30 сек</b><span>на документ</span></div>
-      <div class="stat"><b>0 ₽</b><span>и без карты</span></div>
-      <div class="stat"><b>∞</b><span>КП</span></div>
-      <div class="stat"><b>0</b><span>зависимостей</span></div>
+      <div class="stat"><b data-i18n="stat1v">30 сек</b><span data-i18n="stat1l">на документ</span></div>
+      <div class="stat"><b data-i18n="stat2v">0 ₽</b><span data-i18n="stat2l">и без карты</span></div>
+      <div class="stat"><b>∞</b><span data-i18n="stat3l">КП</span></div>
+      <div class="stat"><b data-i18n="stat4v">0</b><span data-i18n="stat4l">зависимостей</span></div>
     </div>
   </div>
 
   <section class="manifesto" id="manifesto">
     <div class="wrap">
-      <div class="section-head"><div><div class="kicker">Правила</div><h2>Три вещи,<br>которых мы не сделаем</h2></div><p>Не ради манифеста. Просто так меньше возни потом.</p></div>
-      <div class="m-row"><div class="m-num">01</div><div class="m-text">Пароль и КП остаются в браузере. Никуда не уезжают.</div><span class="m-tag">БЕЗ СЕРВЕРА</span></div>
-      <div class="m-row"><div class="m-num">02</div><div class="m-text">Можно не регистрироваться. Генератор всё равно работает.</div><span class="m-tag">БЕЗ ВХОДА</span></div>
-      <div class="m-row"><div class="m-num">03</div><div class="m-text">HTML и JS без сборки. Открой через пять лет — должно подняться.</div><span class="m-tag">БЕЗ СБОРКИ</span></div>
+      <div class="section-head"><div><div class="kicker" data-i18n="rulesKicker">Правила</div><h2><span data-i18n="rulesH1a">Три вещи,</span><br><span data-i18n="rulesH1b">которых мы не сделаем</span></h2></div><p data-i18n="rulesLead">Не ради манифеста. Просто так меньше возни потом.</p></div>
+      <div class="m-row"><div class="m-num">01</div><div class="m-text" data-i18n="rule1">Пароль и КП остаются в браузере. Никуда не уезжают.</div><span class="m-tag" data-i18n="rule1Tag">БЕЗ СЕРВЕРА</span></div>
+      <div class="m-row"><div class="m-num">02</div><div class="m-text" data-i18n="rule2">Можно не регистрироваться. Генератор всё равно работает.</div><span class="m-tag" data-i18n="rule2Tag">БЕЗ ВХОДА</span></div>
+      <div class="m-row"><div class="m-num">03</div><div class="m-text" data-i18n="rule3">HTML и JS без сборки. Открой через пять лет — должно подняться.</div><span class="m-tag" data-i18n="rule3Tag">БЕЗ СБОРКИ</span></div>
     </div>
   </section>
 
   <section id="features">
     <div class="wrap">
-      <div class="section-head"><div><div class="kicker">Что внутри</div><h2>Один экран.<br>Две колонки.</h2></div><p>Никакого онбординга. Собрали то, без чего КП превращается в переписку на пять сообщений.</p></div>
+      <div class="section-head"><div><div class="kicker" data-i18n="insideKicker">Что внутри</div><h2><span data-i18n="insideH1a">Один экран.</span><br><span data-i18n="insideH1b">Две колонки.</span></h2></div><p data-i18n="insideLead">Никакого онбординга. Собрали то, без чего КП превращается в переписку на пять сообщений.</p></div>
       <div class="cards">
-        <div class="feature reveal"><span class="idx">/01</span><h3>Документ</h3><p>Слева поля, справа готовое КП. Нажимать «Обновить» не надо.</p></div>
-        <div class="feature reveal"><span class="idx">/02</span><h3>Арифметика</h3><p>Ставка, часы, скидка, налог, валюта. Считается само, без Excel.</p></div>
-        <div class="feature reveal"><span class="idx">/03</span><h3>Этапы</h3><p>Строки вида «Название — срок» превращаются в нормальный список работ.</p></div>
-        <div class="feature reveal"><span class="idx">/04</span><h3>Настройки</h3><p>Язык, страна, валюта, налог, четыре темы и цвет. Две вкладки, без долгой прокрутки.</p></div>
-        <div class="feature reveal"><span class="idx">/05</span><h3>История КП</h3><p>Открыл старое предложение — продолжил, а не начал с пустого листа.</p></div>
-        <div class="feature reveal"><span class="idx">/06</span><h3>Экспорт</h3><p>Скачал HTML, распечатал PDF или скопировал в письмо. Конвертеры не нужны.</p></div>
+        <div class="feature reveal"><span class="idx">/01</span><h3 data-i18n="f1t">Документ</h3><p data-i18n="f1p">Слева поля, справа готовое КП. Нажимать «Обновить» не надо.</p></div>
+        <div class="feature reveal"><span class="idx">/02</span><h3 data-i18n="f2t">Арифметика</h3><p data-i18n="f2p">Ставка, часы, скидка, налог, валюта. Считается само, без Excel.</p></div>
+        <div class="feature reveal"><span class="idx">/03</span><h3 data-i18n="f3t">Этапы</h3><p data-i18n="f3p">Строки вида «Название — срок» превращаются в нормальный список работ.</p></div>
+        <div class="feature reveal"><span class="idx">/04</span><h3 data-i18n="f4t">Настройки</h3><p data-i18n="f4p">Язык, страна, валюта, налог, четыре темы и цвет. Две вкладки, без долгой прокрутки.</p></div>
+        <div class="feature reveal"><span class="idx">/05</span><h3 data-i18n="f5t">История КП</h3><p data-i18n="f5p">Открыл старое предложение — продолжил, а не начал с пустого листа.</p></div>
+        <div class="feature reveal"><span class="idx">/06</span><h3 data-i18n="f6t">Экспорт</h3><p data-i18n="f6p">Скачал HTML, распечатал PDF или скопировал в письмо. Конвертеры не нужны.</p></div>
       </div>
     </div>
   </section>
@@ -358,31 +400,31 @@
     <div class="wrap">
       <div class="demo-grid">
         <div class="receipt reveal">
-          <h3>Пример счёта</h3>
-          <div class="mono" style="font-size:10px;color:var(--muted)">покрути цифры</div>
-          <div class="line"><label>СТАВКА / ЧАС</label><input id="calcRate" type="number" min="0" value="5000"></div>
-          <div class="line"><label>ЧАСОВ</label><input id="calcHours" type="number" min="0" value="40"></div>
-          <div class="line"><label>СКИДКА, %</label><input id="calcDiscount" type="number" min="0" max="100" value="5"></div>
-          <div class="total"><span>КЛИЕНТ УВИДИТ</span><b id="calcTotal">190 000 ₽</b></div>
-          <a class="btn blue" style="width:100%;margin-top:20px" href="app/index.html">Собрать такое же →</a>
+          <h3 data-i18n="receiptTitle">Пример счёта</h3>
+          <div class="mono" style="font-size:10px;color:var(--muted)" data-i18n="receiptHint">покрути цифры</div>
+          <div class="line"><label data-i18n="calcRateLabel">СТАВКА / ЧАС</label><input id="calcRate" type="number" min="0" value="5000"></div>
+          <div class="line"><label data-i18n="calcHoursLabel">ЧАСОВ</label><input id="calcHours" type="number" min="0" value="40"></div>
+          <div class="line"><label data-i18n="calcDiscountLabel">СКИДКА, %</label><input id="calcDiscount" type="number" min="0" max="100" value="5"></div>
+          <div class="total"><span data-i18n="calcTotalLabel">КЛИЕНТ УВИДИТ</span><b id="calcTotal">190 000 ₽</b></div>
+          <a class="btn blue" style="width:100%;margin-top:20px" href="app/index.html" data-i18n="receiptCta">Собрать такое же →</a>
         </div>
         <div class="demo-copy reveal">
-          <div class="kicker">Без магии</div>
-          <h3>Калькулятор с текстом вместо таблицы.</h3>
-          <p>Ставка × часы − скидка + налог. Дальше — документ, который можно отправить клиенту.</p>
-          <div class="check"><i>✓</i><span>Скидка и налог считаются сразу</span></div>
-          <div class="check"><i>✓</i><span>Рубли, доллары, евро, тенге, фунты, белорусские</span></div>
-          <div class="check"><i>✓</i><span>Файл можно отправить сразу после расчёта</span></div>
-          <div class="check"><i>✓</i><span>Пароль не уходит с устройства</span></div>
+          <div class="kicker" data-i18n="noMagicKicker">Без магии</div>
+          <h3 data-i18n="calcHeading">Калькулятор с текстом вместо таблицы.</h3>
+          <p data-i18n="calcLead">Ставка × часы − скидка + налог. Дальше — документ, который можно отправить клиенту.</p>
+          <div class="check"><i>✓</i><span data-i18n="check1">Скидка и налог считаются сразу</span></div>
+          <div class="check"><i>✓</i><span data-i18n="check2">Рубли, доллары, евро, тенге, фунты, белорусские</span></div>
+          <div class="check"><i>✓</i><span data-i18n="check3">Файл можно отправить сразу после расчёта</span></div>
+          <div class="check"><i>✓</i><span data-i18n="check4">Пароль не уходит с устройства</span></div>
         </div>
       </div>
       <div class="reverse reveal">
-        <div class="reverse-head"><span class="mono">// reverse calculator</span><b>Сколько просить за час?</b></div>
+        <div class="reverse-head"><span class="mono">// reverse calculator</span><b data-i18n="reverseHeading">Сколько просить за час?</b></div>
         <div class="reverse-fields">
-          <label>Хочу получать в месяц, ₽<input id="revIncome" type="number" min="0" value="200000"></label>
-          <label>Рабочих часов в неделю<input id="revHours" type="number" min="1" value="20"></label>
-          <label>Недель в месяце<input id="revWeeks" type="number" min="1" value="4"></label>
-          <div class="rev-result"><span>ВАША СТАВКА / ЧАС</span><b id="revRate">2 500 ₽</b></div>
+          <label><span data-i18n="revIncomeLabel">Хочу получать в месяц, </span><span id="revCurrency">₽</span><input id="revIncome" type="number" min="0" value="200000"></label>
+          <label><span data-i18n="revHoursLabel">Рабочих часов в неделю</span><input id="revHours" type="number" min="1" value="20"></label>
+          <label><span data-i18n="revWeeksLabel">Недель в месяце</span><input id="revWeeks" type="number" min="1" value="4"></label>
+          <div class="rev-result"><span data-i18n="revRateLabel">ВАША СТАВКА / ЧАС</span><b id="revRate">2 500 ₽</b></div>
         </div>
       </div>
     </div>
@@ -390,17 +432,17 @@
 
   <section class="account" id="account">
     <div class="wrap">
-      <div class="section-head"><div><div class="kicker">Кабинет</div><h2>Вход по коду.<br>Пароль не уходит.</h2></div><p>Пароль хэшируется локально, код приходит на почту. В демо код виден сразу — чтобы проверить без сервера.</p></div>
+      <div class="section-head"><div><div class="kicker" data-i18n="accountKicker">Кабинет</div><h2><span data-i18n="accountH1a">Вход по коду.</span><br><span data-i18n="accountH1b">Пароль не уходит.</span></h2></div><p data-i18n="accountLead">Пароль хэшируется локально, код приходит на почту. В демо код виден сразу — чтобы проверить без сервера.</p></div>
       <div class="demo-grid">
         <div class="account-panel reveal">
-          <div class="mono" style="font-size:10px;color:var(--orange);margin-bottom:14px">СОХРАНЁННЫЕ КП</div>
+          <div class="mono" style="font-size:10px;color:var(--orange);margin-bottom:14px" data-i18n="savedLabel">СОХРАНЁННЫЕ КП</div>
           <div data-auth-proposals></div>
         </div>
         <div class="account-cta reveal">
-          <h3 style="font-family:Georgia,serif;font-size:28px;margin:0;line-height:1.15">Заведи аккаунт.<br>Или не надо.</h3>
-          <p style="color:#aab2c0;font-size:14px;max-width:380px">КП сохраняются в кабинете. Открыл старое — продолжил, а не начал с пустого листа.</p>
-          <button class="btn orange" type="button" data-auth-open>Завести аккаунт →</button>
-          <div class="mono" style="font-size:10px;color:#667085">ШЕСТЬ ЦИФР · 5 МИНУТ · ДЕМО-КОД НА ЭКРАНЕ</div>
+          <h3 style="font-family:Georgia,serif;font-size:28px;margin:0;line-height:1.15"><span data-i18n="accountCtaH1a">Заведи аккаунт.</span><br><span data-i18n="accountCtaH1b">Или не надо.</span></h3>
+          <p style="color:#aab2c0;font-size:14px;max-width:380px" data-i18n="accountCtaLead">КП сохраняются в кабинете. Открыл старое — продолжил, а не начал с пустого листа.</p>
+          <button class="btn orange" type="button" data-auth-open data-i18n="accountCtaBtn">Завести аккаунт →</button>
+          <div class="mono" style="font-size:10px;color:#667085" data-i18n="accountHint">ШЕСТЬ ЦИФР · 5 МИНУТ · ДЕМО-КОД НА ЭКРАНЕ</div>
         </div>
       </div>
     </div>
@@ -408,28 +450,28 @@
 
   <section id="prices">
     <div class="wrap">
-      <div class="section-head"><div><div class="kicker">Деньги</div><h2>Бесплатно.<br>Дальше — по желанию.</h2></div><p>База по MIT. Платные штуки — отдельно, без подписки за вход.</p></div>
+      <div class="section-head"><div><div class="kicker" data-i18n="moneyKicker">Деньги</div><h2><span data-i18n="moneyH1a">Бесплатно.</span><br><span data-i18n="moneyH1b">Дальше — по желанию.</span></h2></div><p data-i18n="moneyLead">База по MIT. Платные штуки — отдельно, без подписки за вход.</p></div>
       <div class="prices">
-        <div class="tier reveal"><h3>Core</h3><div class="price">0 ₽ <small>/ просто так</small></div><ul><li>Весь генератор</li><li>Личный кабинет</li><li>Экспорт и печать</li><li>Открытый код</li></ul></div>
-        <div class="tier mid reveal"><span class="flag">ЕСЛИ НАДО ЧАСТО</span><h3>Pro</h3><div class="price">490 ₽ <small>/ месяц</small></div><ul><li>Шаблоны под ниши</li><li>Безлимитное хранилище КП</li><li>Свои цвета и бренд</li><li>Свои формулировки</li></ul></div>
-        <div class="tier reveal"><h3>White-label</h3><div class="price">1 900 ₽ <small>/ разово</small></div><ul><li>Продаёте как свой продукт</li><li>Своя аудитория и цена</li><li>Обновления включены</li><li>Коммерческое использование по MIT</li></ul></div>
+        <div class="tier reveal"><h3>Core</h3><div class="price">0 ₽ <small data-i18n="coreSmall">/ просто так</small></div><ul><li data-i18n="core1">Весь генератор</li><li data-i18n="core2">Личный кабинет</li><li data-i18n="core3">Экспорт и печать</li><li data-i18n="core4">Открытый код</li></ul></div>
+        <div class="tier mid reveal"><span class="flag" data-i18n="proFlag">ЕСЛИ НАДО ЧАСТО</span><h3>Pro</h3><div class="price">490 ₽ <small data-i18n="proSmall">/ месяц</small></div><ul><li data-i18n="pro1">Шаблоны под ниши</li><li data-i18n="pro2">Безлимитное хранилище КП</li><li data-i18n="pro3">Свои цвета и бренд</li><li data-i18n="pro4">Свои формулировки</li></ul></div>
+        <div class="tier reveal"><h3>White-label</h3><div class="price">1 900 ₽ <small data-i18n="wlSmall">/ разово</small></div><ul><li data-i18n="wl1">Продаёте как свой продукт</li><li data-i18n="wl2">Своя аудитория и цена</li><li data-i18n="wl3">Обновления включены</li><li data-i18n="wl4">Коммерческое использование по MIT</li></ul></div>
       </div>
-      <p style="font-size:11px;color:var(--muted);margin-top:18px">Пока это цены на бумаге: оплаты нет. Разбор — в <a href="docs/MONETIZATION.md" style="text-decoration:underline">docs/MONETIZATION.md</a>.</p>
+      <p style="font-size:11px;color:var(--muted);margin-top:18px"><span data-i18n="priceNote">Пока это цены на бумаге: оплаты нет. Разбор — в </span><a href="docs/MONETIZATION.md" style="text-decoration:underline">docs/MONETIZATION.md</a>.</p>
     </div>
   </section>
 
   <section class="final">
     <div class="wrap">
-      <h2>Хватит копировать<br>прошлое КП.</h2>
-      <p>Открой генератор, нажми «Заполнить примером». Дальше поменяешь цифры и имя клиента.</p>
-      <a class="btn blue" href="app/index.html">Открыть генератор →</a>
+      <h2><span data-i18n="finalH1a">Хватит копировать</span><br><span data-i18n="finalH1b">прошлое КП.</span></h2>
+      <p data-i18n="finalLead">Открой генератор, нажми «Заполнить примером». Дальше поменяешь цифры и имя клиента.</p>
+      <a class="btn blue" href="app/index.html" data-i18n="finalCta">Открыть генератор →</a>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <div class="foot"><span>© ProposalForge · MIT License</span><span>Сделано, чтобы не искать старый КП в почте</span></div>
+    <div class="foot"><span>© ProposalForge · MIT License</span><span data-i18n="footerNote">Сделано, чтобы не искать старый КП в почте</span></div>
     <div class="wordmark">PROPOSALFORGE</div>
   </div>
 </footer>
@@ -439,8 +481,9 @@
 (function () {
   function num(value) { var n = parseFloat(String(value || '').replace(',', '.')); return isFinite(n) ? n : 0; }
   function money(value) {
-    try { return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(value); }
-    catch (e) { return Math.round(value) + ' RUB'; }
+    var loc = window.PF_LOCALE || { locale: 'ru-RU', currency: 'RUB' };
+    try { return new Intl.NumberFormat(loc.locale, { style: 'currency', currency: loc.currency, maximumFractionDigits: 0 }).format(value); }
+    catch (e) { return Math.round(value) + ' ' + loc.currency; }
   }
   function update() {
     var rate = num(document.getElementById('calcRate').value);
@@ -496,6 +539,173 @@
     window.requestAnimationFrame(syncNav);
   }, { passive: true });
   syncNav();
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var COUNTRIES = {
+    RU: { currency: 'RUB', locale: 'ru-RU', symbol: '₽' },
+    KZ: { currency: 'KZT', locale: 'ru-RU', symbol: '₸' },
+    BY: { currency: 'BYN', locale: 'ru-RU', symbol: 'Br' },
+    US: { currency: 'USD', locale: 'en-US', symbol: '$' },
+    EU: { currency: 'EUR', locale: 'en-GB', symbol: '€' },
+    GB: { currency: 'GBP', locale: 'en-GB', symbol: '£' }
+  };
+
+  var NAMES = {
+    ru: { RU: '🇷🇺 Россия', KZ: '🇰🇿 Казахстан', BY: '🇧🇾 Беларусь', US: '🇺🇸 США', EU: '🇪🇺 Европа', GB: '🇬🇧 Великобритания' },
+    en: { RU: '🇷🇺 Russia', KZ: '🇰🇿 Kazakhstan', BY: '🇧🇾 Belarus', US: '🇺🇸 USA', EU: '🇪🇺 Europe', GB: '🇬🇧 United Kingdom' }
+  };
+
+  var TEXT = {
+    ru: {
+      ticker1: 'КП ЗА 30 СЕКУНД', ticker2: 'СВОИ КП В БРАУЗЕРЕ', ticker3: 'БЕЗ СЕРВЕРА И БЕЗ ТАБЛИЦ',
+      navRules: 'Правила', navFeatures: 'Что внутри', navCalc: 'Счёт', navAccount: 'Кабинет', navPrice: 'Цена', navOpen: 'Открыть →',
+      langLabel: 'Язык', countryLabel: 'Страна', localeHint: 'Подставит валюту и налог в генераторе',
+      heroEyebrow: 'Для тех, кто третий раз копирует КП из старого файла',
+      heroH1a: 'КП за 30 секунд.', heroH1b: 'Без вдохновения', heroH1c: 'и без таблиц.',
+      heroLead: 'Заполняешь поля — справа готовый документ: цена, этапы, условия. Сохраняется в кабинете, а не в «Новая папка (2)».',
+      heroCta: 'Открыть генератор →', heroSignup: 'Завести аккаунт',
+      stickerTop: '−2 часа', stickerSmall: 'тупой работы', frameBar: 'proposalforge / генератор',
+      stat1v: '30 сек', stat1l: 'на документ', stat2v: '0 ₽', stat2l: 'и без карты', stat3l: 'КП', stat4v: '0', stat4l: 'зависимостей',
+      rulesKicker: 'Правила', rulesH1a: 'Три вещи,', rulesH1b: 'которых мы не сделаем', rulesLead: 'Не ради манифеста. Просто так меньше возни потом.',
+      rule1: 'Пароль и КП остаются в браузере. Никуда не уезжают.', rule1Tag: 'БЕЗ СЕРВЕРА',
+      rule2: 'Можно не регистрироваться. Генератор всё равно работает.', rule2Tag: 'БЕЗ ВХОДА',
+      rule3: 'HTML и JS без сборки. Открой через пять лет — должно подняться.', rule3Tag: 'БЕЗ СБОРКИ',
+      insideKicker: 'Что внутри', insideH1a: 'Один экран.', insideH1b: 'Две колонки.', insideLead: 'Никакого онбординга. Собрали то, без чего КП превращается в переписку на пять сообщений.',
+      f1t: 'Документ', f1p: 'Слева поля, справа готовое КП. Нажимать «Обновить» не надо.',
+      f2t: 'Арифметика', f2p: 'Ставка, часы, скидка, налог, валюта. Считается само, без Excel.',
+      f3t: 'Этапы', f3p: 'Строки вида «Название — срок» превращаются в нормальный список работ.',
+      f4t: 'Настройки', f4p: 'Язык, страна, валюта, налог, четыре темы и цвет. Две вкладки, без долгой прокрутки.',
+      f5t: 'История КП', f5p: 'Открыл старое предложение — продолжил, а не начал с пустого листа.',
+      f6t: 'Экспорт', f6p: 'Скачал HTML, распечатал PDF или скопировал в письмо. Конвертеры не нужны.',
+      receiptTitle: 'Пример счёта', receiptHint: 'покрути цифры', calcRateLabel: 'СТАВКА / ЧАС', calcHoursLabel: 'ЧАСОВ',
+      calcDiscountLabel: 'СКИДКА, %', calcTotalLabel: 'КЛИЕНТ УВИДИТ', receiptCta: 'Собрать такое же →',
+      noMagicKicker: 'Без магии', calcHeading: 'Калькулятор с текстом вместо таблицы.', calcLead: 'Ставка × часы − скидка + налог. Дальше — документ, который можно отправить клиенту.',
+      check1: 'Скидка и налог считаются сразу', check2: 'Рубли, доллары, евро, тенге, фунты, белорусские',
+      check3: 'Файл можно отправить сразу после расчёта', check4: 'Пароль не уходит с устройства',
+      reverseHeading: 'Сколько просить за час?', revIncomeLabel: 'Хочу получать в месяц, ', revHoursLabel: 'Рабочих часов в неделю',
+      revWeeksLabel: 'Недель в месяце', revRateLabel: 'ВАША СТАВКА / ЧАС',
+      accountKicker: 'Кабинет', accountH1a: 'Вход по коду.', accountH1b: 'Пароль не уходит.', accountLead: 'Пароль хэшируется локально, код приходит на почту. В демо код виден сразу — чтобы проверить без сервера.',
+      savedLabel: 'СОХРАНЁННЫЕ КП', accountCtaH1a: 'Заведи аккаунт.', accountCtaH1b: 'Или не надо.', accountCtaLead: 'КП сохраняются в кабинете. Открыл старое — продолжил, а не начал с пустого листа.',
+      accountCtaBtn: 'Завести аккаунт →', accountHint: 'ШЕСТЬ ЦИФР · 5 МИНУТ · ДЕМО-КОД НА ЭКРАНЕ',
+      moneyKicker: 'Деньги', moneyH1a: 'Бесплатно.', moneyH1b: 'Дальше — по желанию.', moneyLead: 'База по MIT. Платные штуки — отдельно, без подписки за вход.',
+      coreSmall: '/ просто так', core1: 'Весь генератор', core2: 'Личный кабинет', core3: 'Экспорт и печать', core4: 'Открытый код',
+      proFlag: 'ЕСЛИ НАДО ЧАСТО', proSmall: '/ месяц', pro1: 'Шаблоны под ниши', pro2: 'Безлимитное хранилище КП', pro3: 'Свои цвета и бренд', pro4: 'Свои формулировки',
+      wlSmall: '/ разово', wl1: 'Продаёте как свой продукт', wl2: 'Своя аудитория и цена', wl3: 'Обновления включены', wl4: 'Коммерческое использование по MIT',
+      priceNote: 'Пока это цены на бумаге: оплаты нет. Разбор — в ',
+      finalH1a: 'Хватит копировать', finalH1b: 'прошлое КП.', finalLead: 'Открой генератор, нажми «Заполнить примером». Дальше поменяешь цифры и имя клиента.', finalCta: 'Открыть генератор →',
+      footerNote: 'Сделано, чтобы не искать старый КП в почте'
+    },
+    en: {
+      ticker1: 'PROPOSAL IN 30 SECONDS', ticker2: 'YOUR PROPOSALS IN THE BROWSER', ticker3: 'NO SERVER, NO SPREADSHEETS',
+      navRules: 'Rules', navFeatures: 'Inside', navCalc: 'Math', navAccount: 'Account', navPrice: 'Price', navOpen: 'Open →',
+      langLabel: 'Language', countryLabel: 'Country', localeHint: 'Sets currency and tax in the generator',
+      heroEyebrow: 'For anyone who has copied the same proposal three times',
+      heroH1a: 'Proposal in 30 seconds.', heroH1b: 'No inspiration', heroH1c: 'and no spreadsheets.',
+      heroLead: 'Fill the fields on the left, get a document on the right: price, milestones, terms. It stays in your account, not in "New folder (2)".',
+      heroCta: 'Open generator →', heroSignup: 'Create account',
+      stickerTop: '−2 hours', stickerSmall: 'of dumb work', frameBar: 'proposalforge / generator',
+      stat1v: '30 sec', stat1l: 'per document', stat2v: 'Free', stat2l: 'no card needed', stat3l: 'proposals', stat4v: '0', stat4l: 'dependencies',
+      rulesKicker: 'Rules', rulesH1a: 'Three things', rulesH1b: 'we will not do', rulesLead: 'Not a manifesto. Just less trouble later.',
+      rule1: 'Password and proposals stay in the browser. Nowhere else.', rule1Tag: 'NO SERVER',
+      rule2: 'You can skip signup. The generator still works.', rule2Tag: 'NO LOGIN',
+      rule3: 'HTML and JS, no build step. Open it in five years — it should still run.', rule3Tag: 'NO BUILD',
+      insideKicker: 'Inside', insideH1a: 'One screen.', insideH1b: 'Two columns.', insideLead: 'No onboarding. Just the parts that stop a proposal from turning into a five-message thread.',
+      f1t: 'Document', f1p: 'Fields on the left, finished proposal on the right. No refresh button.',
+      f2t: 'Math', f2p: 'Rate, hours, discount, tax, currency. Calculated in place, no Excel.',
+      f3t: 'Milestones', f3p: 'Lines like "Name — deadline" become a normal work list.',
+      f4t: 'Settings', f4p: 'Language, country, currency, tax, four themes and a color. Two tabs, no long scroll.',
+      f5t: 'History', f5p: 'Open an old proposal and continue instead of starting from a blank page.',
+      f6t: 'Export', f6p: 'Download HTML, print to PDF or copy into an email. No converters.',
+      receiptTitle: 'Quick bill', receiptHint: 'turn the dials', calcRateLabel: 'RATE / HOUR', calcHoursLabel: 'HOURS',
+      calcDiscountLabel: 'DISCOUNT, %', calcTotalLabel: 'CLIENT SEES', receiptCta: 'Build one like this →',
+      noMagicKicker: 'No magic', calcHeading: 'A calculator with text instead of a table.', calcLead: 'Rate × hours − discount + tax. Then a document you can send.',
+      check1: 'Discount and tax are calculated immediately', check2: 'Rubles, dollars, euros, tenge, pounds, Belarusian',
+      check3: 'File can be sent right after the calculation', check4: 'Password never leaves the device',
+      reverseHeading: 'What should the hourly rate be?', revIncomeLabel: 'Target monthly income, ', revHoursLabel: 'Working hours per week',
+      revWeeksLabel: 'Weeks per month', revRateLabel: 'YOUR RATE / HOUR',
+      accountKicker: 'Account', accountH1a: 'Code sign-in.', accountH1b: 'Password stays local.', accountLead: 'Password is hashed locally, code arrives by email. In demo mode the code is visible so you can test without a server.',
+      savedLabel: 'SAVED PROPOSALS', accountCtaH1a: 'Create an account.', accountCtaH1b: 'Or don\'t.', accountCtaLead: 'Proposals stay in your account. Open an old one and continue instead of starting from a blank page.',
+      accountCtaBtn: 'Create account →', accountHint: 'SIX DIGITS · 5 MINUTES · DEMO CODE ON SCREEN',
+      moneyKicker: 'Money', moneyH1a: 'Free.', moneyH1b: 'Then, if you want.', moneyLead: 'Core is MIT. Paid extras are separate; no paywall at the door.',
+      coreSmall: '/ no strings', core1: 'Full generator', core2: 'Account', core3: 'Export and print', core4: 'Open source',
+      proFlag: 'IF YOU USE IT OFTEN', proSmall: '/ month', pro1: 'Niche templates', pro2: 'Unlimited proposal storage', pro3: 'Your colors and brand', pro4: 'Your own wording',
+      wlSmall: '/ one-off', wl1: 'Sell it as your product', wl2: 'Your audience and price', wl3: 'Updates included', wl4: 'Commercial use under MIT',
+      priceNote: 'These are prices on paper: no payments yet. Details in ',
+      finalH1a: 'Stop copying', finalH1b: 'last month\'s proposal.', finalLead: 'Open the generator, press "Fill example", then change the numbers and the client name.', finalCta: 'Open generator →',
+      footerNote: 'Made so you don\'t have to dig through your inbox'
+    }
+  };
+
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem('pf.locale.v1') || 'null'); } catch (e) {}
+  var params = new URLSearchParams(location.search);
+  var lang = params.get('lang') === 'en' || params.get('lang') === 'ru' ? params.get('lang') : ((saved && saved.lang) || 'ru');
+  var countryCode = COUNTRIES[params.get('country')] ? params.get('country') : ((saved && saved.country) || 'RU');
+
+  var select = document.getElementById('landCountry');
+  var buttons = document.querySelectorAll('[data-locale-lang]');
+
+  function apply() {
+    var dict = TEXT[lang] || TEXT.ru;
+    var country = COUNTRIES[countryCode] || COUNTRIES.RU;
+    document.documentElement.lang = lang;
+    document.title = lang === 'en'
+      ? 'ProposalForge — proposal in 30 seconds, no inspiration, no spreadsheets'
+      : 'ProposalForge — КП за 30 секунд, без вдохновения и таблиц';
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.content = lang === 'en'
+      ? 'Static proposal generator with live preview, pricing, HTML/PDF export and local accounts.'
+      : 'Генератор коммерческих предложений с личным кабинетом. Считает стоимость, собирает документ и сохраняет ваши КП в браузере.';
+
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      var key = nodes[i].getAttribute('data-i18n');
+      if (dict[key] !== undefined) nodes[i].textContent = dict[key];
+    }
+
+    var options = select.options;
+    for (var j = 0; j < options.length; j++) {
+      options[j].textContent = (NAMES[lang] || NAMES.ru)[options[j].value] || options[j].value;
+    }
+    select.value = countryCode;
+
+    for (var k = 0; k < buttons.length; k++) {
+      buttons[k].classList.toggle('active', buttons[k].getAttribute('data-locale-lang') === lang);
+    }
+
+    window.PF_LOCALE = { locale: country.locale, currency: country.currency };
+    document.getElementById('revCurrency').textContent = country.symbol;
+
+    var links = document.querySelectorAll('a[href^="app/index.html"]');
+    for (var m = 0; m < links.length; m++) {
+      links[m].href = 'app/index.html?lang=' + lang + '&country=' + countryCode;
+    }
+
+    try { localStorage.setItem('pf.locale.v1', JSON.stringify({ lang: lang, country: countryCode })); } catch (e) {}
+    if (window.PFAuth && PFAuth.setLang) PFAuth.setLang(lang);
+
+    ['calcRate', 'calcHours', 'calcDiscount', 'revIncome', 'revHours', 'revWeeks'].forEach(function (id) {
+      var node = document.getElementById(id);
+      if (node) node.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+
+  for (var b = 0; b < buttons.length; b++) {
+    buttons[b].addEventListener('click', function () {
+      lang = this.getAttribute('data-locale-lang');
+      apply();
+    });
+  }
+  select.addEventListener('change', function () {
+    countryCode = this.value;
+    apply();
+  });
+
+  apply();
 })();
 </script>
 </body>

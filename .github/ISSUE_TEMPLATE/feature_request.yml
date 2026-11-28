@@ -1,0 +1,43 @@
+name: Feature request / Идея
+description: Suggest a change to the generator, docs or repository tooling
+title: "[feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The project is vanilla HTML/CSS/JS with no build step. Keep that in mind when proposing libraries.
+        Проект — vanilla HTML/CSS/JS без сборки. Учитывайте это при предложениях библиотек.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is annoying / Что мешает
+      description: Describe the task you were trying to do, not the solution.
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed change / Предложение
+      placeholder: "Add a country preset for ..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: lang
+    attributes:
+      label: Affects / Касается
+      options:
+        - RU and EN equally
+        - Mostly RU
+        - Mostly EN
+        - Docs / GitHub only
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you tried / Что пробовали вместо этого

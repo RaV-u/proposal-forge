@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Read the README (EN / RU)
+    url: https://github.com/nononamix-web/proposal-forge#readme
+    about: Language choice, country presets, setup and export are documented there.
+  - name: Roadmap
+    url: https://github.com/nononamix-web/proposal-forge/blob/main/docs/ROADMAP.md
+    about: The idea may already be planned.

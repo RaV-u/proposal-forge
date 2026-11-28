@@ -7,6 +7,53 @@
   var PROPOSALS_KEY = 'pf.proposals.v1';
   var PENDING_KEY = 'pf.pending.v1';
   var APP_KEY = 'proposalforge.v1';
+  var uiLang = 'ru';
+  try {
+    var _pfLocale = JSON.parse(localStorage.getItem('pf.locale.v1') || 'null');
+    if (_pfLocale && _pfLocale.lang === 'en') uiLang = 'en';
+  } catch (e) {}
+
+  var AUTH_TEXT = {
+    ru: {
+      account: 'Кабинет', login: 'Вход', register: 'Регистрация', close: 'Закрыть',
+      name: 'Как вас зовут', namePlaceholder: 'Анна', password: 'Пароль',
+      passwordPlaceholder: 'минимум 8 символов', confirm: 'Повторите пароль',
+      confirmPlaceholder: 'тот же пароль', code: 'Код из письма', verify: 'Подтвердить код',
+      resend: 'Отправить код снова', note: 'Пароль не уходит из браузера. В демо код виден сразу; настоящие письма — через PF_MAIL_ENDPOINT.',
+      logout: 'Выйти из аккаунта', accountNote: 'КП из генератора видны здесь.',
+      newAccount: 'Новый аккаунт', confirmation: 'Подтверждение', sendCode: 'Отправить код',
+      sending: 'Отправляем код...', wait: 'Подождите...', checking: 'Проверяем...',
+      badEmail: 'Проверьте email', shortPassword: 'Минимум 8 символов', noName: 'Укажите имя',
+      mismatch: 'Пароли не совпадают', error: 'Ошибка',
+      demoCode1: 'Демо: код для ', demoCode2: ' — ', demoCode3: '<br>Уже в буфере, вставьте ниже.',
+      codeSent1: 'Код отправлен на ', codeSent2: '. Проверьте почту.',
+      emptyUser: 'Войдите — тут появятся ваши КП.', emptyList: 'Пока пусто. Соберите первое КП в генераторе.',
+      open: 'Открыть', delete: 'Удалить'
+    },
+    en: {
+      account: 'Account', login: 'Sign in', register: 'Register', close: 'Close',
+      name: 'Your name', namePlaceholder: 'Anna', password: 'Password',
+      passwordPlaceholder: 'at least 8 characters', confirm: 'Repeat password',
+      confirmPlaceholder: 'same password', code: 'Code from email', verify: 'Verify code',
+      resend: 'Send code again', note: 'Password never leaves the browser. In demo the code is visible; real emails go through PF_MAIL_ENDPOINT.',
+      logout: 'Sign out', accountNote: 'Proposals from the generator appear here.',
+      newAccount: 'New account', confirmation: 'Confirmation', sendCode: 'Send code',
+      sending: 'Sending code...', wait: 'Please wait...', checking: 'Checking...',
+      badEmail: 'Check your email', shortPassword: 'At least 8 characters', noName: 'Enter your name',
+      mismatch: 'Passwords do not match', error: 'Error',
+      demoCode1: 'Demo: code for ', demoCode2: ' — ', demoCode3: '<br>Already copied to clipboard, paste below.',
+      codeSent1: 'Code sent to ', codeSent2: '. Check your inbox.',
+      emptyUser: 'Sign in to see your proposals here.', emptyList: 'Nothing yet. Build your first proposal in the generator.',
+      open: 'Open', delete: 'Delete'
+    }
+  };
+  function T(key) { return (AUTH_TEXT[uiLang] || AUTH_TEXT.ru)[key] || key; }
+  function setLang(lang) {
+    uiLang = lang === 'en' ? 'en' : 'ru';
+    var dialog = document.getElementById('pf-auth-dialog');
+    if (dialog) dialog.remove();
+    refresh();
+  }
 
   function read(key, fallback) {
     try {
@@ -263,35 +310,35 @@
     dialog.id = 'pf-auth-dialog';
     dialog.innerHTML = '' +
       '<div class="pf-inner">' +
-        '<div class="pf-top"><div><div class="pf-kicker">Кабинет</div><div class="pf-title" id="pf-heading">Вход</div></div>' +
-        '<button class="pf-x" id="pf-close" type="button" aria-label="Закрыть">×</button></div>' +
+        '<div class="pf-top"><div><div class="pf-kicker">' + T('account') + '</div><div class="pf-title" id="pf-heading">' + T('login') + '</div></div>' +
+        '<button class="pf-x" id="pf-close" type="button" aria-label="' + T('close') + '">×</button></div>' +
         '<div class="pf-form" id="pf-form-wrap">' +
           '<div id="pf-credentials">' +
             '<div class="pf-tabs">' +
-              '<button class="pf-tab active" type="button" data-pf-tab="login">Вход</button>' +
-              '<button class="pf-tab" type="button" data-pf-tab="register">Регистрация</button>' +
+              '<button class="pf-tab active" type="button" data-pf-tab="login">' + T('login') + '</button>' +
+              '<button class="pf-tab" type="button" data-pf-tab="register">' + T('register') + '</button>' +
             '</div>' +
-            '<div class="pf-field" id="pf-name-field" style="display:none"><label>Как вас зовут</label><input id="pf-name" type="text" autocomplete="name" placeholder="Анна"></div>' +
+            '<div class="pf-field" id="pf-name-field" style="display:none"><label>' + T('name') + '</label><input id="pf-name" type="text" autocomplete="name" placeholder="' + T('namePlaceholder') + '"></div>' +
             '<div class="pf-field"><label>Email</label><input id="pf-email" type="email" autocomplete="email" placeholder="you@example.com"></div>' +
-            '<div class="pf-field"><label>Пароль</label><input id="pf-password" type="password" autocomplete="current-password" placeholder="минимум 8 символов">' +
+            '<div class="pf-field"><label>' + T('password') + '</label><input id="pf-password" type="password" autocomplete="current-password" placeholder="' + T('passwordPlaceholder') + '">' +
               '<div class="pf-meter"><i id="pf-meter-bar"></i></div></div>' +
-            '<div class="pf-field" id="pf-confirm-field" style="display:none"><label>Повторите пароль</label><input id="pf-confirm" type="password" autocomplete="new-password" placeholder="тот же пароль"></div>' +
+            '<div class="pf-field" id="pf-confirm-field" style="display:none"><label>' + T('confirm') + '</label><input id="pf-confirm" type="password" autocomplete="new-password" placeholder="' + T('confirmPlaceholder') + '"></div>' +
             '<div class="pf-error" id="pf-error"></div>' +
-            '<button class="pf-submit" id="pf-submit" type="button">Войти</button>' +
+            '<button class="pf-submit" id="pf-submit" type="button">' + T('login') + '</button>' +
           '</div>' +
           '<div class="pf-code-step" id="pf-code-step">' +
             '<div class="pf-code-msg" id="pf-code-msg"></div>' +
-            '<div class="pf-field"><label>Код из письма</label><input id="pf-code" class="pf-code-input" inputmode="numeric" maxlength="6" placeholder="000000"></div>' +
+            '<div class="pf-field"><label>' + T('code') + '</label><input id="pf-code" class="pf-code-input" inputmode="numeric" maxlength="6" placeholder="000000"></div>' +
             '<div class="pf-error" id="pf-code-error"></div>' +
-            '<button class="pf-submit" id="pf-verify" type="button">Подтвердить код</button>' +
-            '<button class="pf-resend" id="pf-resend" type="button">Отправить код снова</button>' +
+            '<button class="pf-submit" id="pf-verify" type="button">' + T('verify') + '</button>' +
+            '<button class="pf-resend" id="pf-resend" type="button">' + T('resend') + '</button>' +
           '</div>' +
-          '<div class="pf-note">Пароль не уходит из браузера. В демо код виден сразу; настоящие письма — через PF_MAIL_ENDPOINT.</div>' +
+          '<div class="pf-note">' + T('note') + '</div>' +
         '</div>' +
         '<div class="pf-account" id="pf-account-wrap">' +
           '<div class="pf-user"><b id="pf-user-name"></b><span id="pf-user-email"></span></div>' +
-          '<button class="pf-logout" id="pf-logout" type="button">Выйти из аккаунта</button>' +
-          '<div class="pf-note">КП из генератора видны здесь.</div>' +
+          '<button class="pf-logout" id="pf-logout" type="button">' + T('logout') + '</button>' +
+          '<div class="pf-note">' + T('accountNote') + '</div>' +
         '</div>' +
       '</div>';
     document.body.appendChild(dialog);
@@ -320,15 +367,15 @@
       stopTimer();
       var left = 60;
       resendBtn.disabled = true;
-      resendBtn.textContent = 'Отправить код снова (' + left + ')';
+      resendBtn.textContent = T('resend') + ' (' + left + ')';
       resendTimer = setInterval(function () {
         left--;
         if (left <= 0) {
           stopTimer();
           resendBtn.disabled = false;
-          resendBtn.textContent = 'Отправить код снова';
+          resendBtn.textContent = T('resend');
         } else {
-          resendBtn.textContent = 'Отправить код снова (' + left + ')';
+          resendBtn.textContent = T('resend') + ' (' + left + ')';
         }
       }, 1000);
     }
@@ -343,18 +390,18 @@
     function showCode(result) {
       credentials.style.display = 'none';
       codeStep.classList.add('show');
-      heading.textContent = 'Подтверждение';
+      heading.textContent = T('confirmation');
       if (result.demo) {
-        codeMsg.innerHTML = 'Демо: код для <b>' + escapeHtml(result.email) + '</b> — <b>' +
-          escapeHtml(result.code) + '</b><br>Уже в буфере, вставьте ниже.';
+        codeMsg.innerHTML = T('demoCode1') + '<b>' + escapeHtml(result.email) + '</b>' + T('demoCode2') + '<b>' +
+          escapeHtml(result.code) + '</b>' + T('demoCode3');
         try { navigator.clipboard.writeText(result.code); } catch (e) {}
       } else {
-        codeMsg.textContent = 'Код отправлен на ' + result.email + '. Проверьте почту.';
+        codeMsg.textContent = T('codeSent1') + result.email + T('codeSent2');
       }
       codeInput.value = '';
       codeError.textContent = '';
       verifyBtn.disabled = false;
-      verifyBtn.textContent = 'Подтвердить код';
+      verifyBtn.textContent = T('verify');
       startTimer();
     }
 
@@ -366,8 +413,8 @@
       }
       nameField.style.display = mode === 'register' ? '' : 'none';
       confirmField.style.display = mode === 'register' ? '' : 'none';
-      submitBtn.textContent = mode === 'register' ? 'Отправить код' : 'Войти';
-      heading.textContent = mode === 'register' ? 'Новый аккаунт' : 'Вход';
+      submitBtn.textContent = T(mode === 'register' ? 'sendCode' : 'login');
+      heading.textContent = T(mode === 'register' ? 'newAccount' : 'login');
       errorEl.textContent = '';
       resetToForm();
     }
@@ -392,59 +439,59 @@
       var name = document.getElementById('pf-name').value;
       var confirm = document.getElementById('pf-confirm').value;
       errorEl.textContent = '';
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errorEl.textContent = 'Проверьте email'; return; }
-      if (password.length < 8) { errorEl.textContent = 'Минимум 8 символов'; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errorEl.textContent = T('badEmail'); return; }
+      if (password.length < 8) { errorEl.textContent = T('shortPassword'); return; }
       if (mode === 'register') {
-        if (!name.trim()) { errorEl.textContent = 'Укажите имя'; return; }
-        if (password !== confirm) { errorEl.textContent = 'Пароли не совпадают'; return; }
+        if (!name.trim()) { errorEl.textContent = T('noName'); return; }
+        if (password !== confirm) { errorEl.textContent = T('mismatch'); return; }
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Отправляем код...';
+        submitBtn.textContent = T('sending');
         sendCode(name, email, password).then(function (result) {
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Отправить код';
+          submitBtn.textContent = T('sendCode');
           showCode(result);
         }).catch(function (err) {
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Отправить код';
-          errorEl.textContent = err.message || 'Ошибка';
+          submitBtn.textContent = T('sendCode');
+          errorEl.textContent = err.message || T('error');
         });
         return;
       }
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Подождите...';
+      submitBtn.textContent = T('wait');
       login(email, password).then(function () {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Войти';
+        submitBtn.textContent = T('login');
         refresh();
         dialog.close();
       }).catch(function (err) {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Войти';
-        errorEl.textContent = err.message || 'Ошибка';
+        submitBtn.textContent = T('login');
+        errorEl.textContent = err.message || T('error');
       });
     });
 
     verifyBtn.addEventListener('click', function () {
       codeError.textContent = '';
       verifyBtn.disabled = true;
-      verifyBtn.textContent = 'Проверяем...';
+      verifyBtn.textContent = T('checking');
       verifyCode(codeInput.value).then(function () {
         verifyBtn.disabled = false;
-        verifyBtn.textContent = 'Подтвердить код';
+        verifyBtn.textContent = T('verify');
         resetToForm();
         setMode('login');
         refresh();
         dialog.close();
       }).catch(function (err) {
         verifyBtn.disabled = false;
-        verifyBtn.textContent = 'Подтвердить код';
-        codeError.textContent = err.message || 'Ошибка';
+        verifyBtn.textContent = T('verify');
+        codeError.textContent = err.message || T('error');
       });
     });
 
     resendBtn.addEventListener('click', function () {
       resendCode().then(showCode).catch(function (err) {
-        codeError.textContent = err.message || 'Ошибка';
+        codeError.textContent = err.message || T('error');
         resendBtn.disabled = false;
       });
     });
@@ -457,7 +504,7 @@
     var user = currentUser();
     var buttons = document.querySelectorAll('[data-auth-state]');
     for (var i = 0; i < buttons.length; i++) {
-      buttons[i].textContent = user ? (user.name + ' ▾') : 'Войти';
+      buttons[i].textContent = user ? (user.name + ' ▾') : T('login');
       buttons[i].classList.toggle('is-user', !!user);
     }
     var formWrap = document.getElementById('pf-form-wrap');
@@ -477,12 +524,12 @@
 
   function renderProposals(container, user) {
     if (!user) {
-      container.innerHTML = '<div class="pf-empty">Войдите — тут появятся ваши КП.</div>';
+      container.innerHTML = '<div class="pf-empty">' + T('emptyUser') + '</div>';
       return;
     }
     var items = listProposals();
     if (!items.length) {
-      container.innerHTML = '<div class="pf-empty">Пока пусто. Соберите первое КП в генераторе.</div>';
+      container.innerHTML = '<div class="pf-empty">' + T('emptyList') + '</div>';
       return;
     }
     var html = '<div class="pf-list">';
@@ -490,8 +537,8 @@
       html += '<div class="pf-item"><b>' + escapeHtml(item.title) + '</b>' +
         '<small>' + escapeHtml(formatDate(item.updatedAt)) + '</small>' +
         '<div class="pf-item-actions">' +
-          '<button class="pf-mini" type="button" data-pf-open="' + escapeHtml(item.id) + '">Открыть</button>' +
-          '<button class="pf-mini danger" type="button" data-pf-delete="' + escapeHtml(item.id) + '">Удалить</button>' +
+          '<button class="pf-mini" type="button" data-pf-open="' + escapeHtml(item.id) + '">' + T('open') + '</button>' +
+          '<button class="pf-mini danger" type="button" data-pf-delete="' + escapeHtml(item.id) + '">' + T('delete') + '</button>' +
         '</div></div>';
     });
     html += '</div>';
@@ -549,6 +596,7 @@
     listProposals: listProposals,
     saveProposal: saveProposal,
     deleteProposal: deleteProposal,
-    refresh: refresh
+    refresh: refresh,
+    setLang: setLang
   };
 })();

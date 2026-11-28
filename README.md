@@ -5,11 +5,13 @@
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![No build step](https://img.shields.io/badge/build-none-blue.svg)](app/index.html)
 
-[Русская версия](README.ru.md)
+**Language / Язык:** [English](README.md) · [Русский](README.ru.md)
+
+Choose language and country right on the first screen of the [landing page](https://nononamix-web.github.io/proposal-forge/) — the choice sets currency and tax in the generator and follows you into the app. Direct links: [RU · Россия](https://nononamix-web.github.io/proposal-forge/?lang=ru&country=RU) · [EN · USA](https://nononamix-web.github.io/proposal-forge/?lang=en&country=US).
 
 A static commercial proposal generator for freelancers and small studios. Fill in the client, scope and price on the left; get a printable document on the right. Export it as a standalone HTML file or print it to PDF.
 
-[Source](https://github.com/nononamix-web/proposal-forge) · [Landing page](https://nononamix-web.github.io/proposal-forge/) · [Open generator](https://nononamix-web.github.io/proposal-forge/app/) · [Examples](examples/) · [Monetization notes](docs/MONETIZATION.md)
+[Source](https://github.com/nononamix-web/proposal-forge) · [Landing page](https://nononamix-web.github.io/proposal-forge/) · [Open generator](https://nononamix-web.github.io/proposal-forge/app/) · [Examples](examples/) · [Monetization notes](docs/MONETIZATION.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ![ProposalForge interface](assets/preview.png)
 
@@ -91,6 +93,15 @@ proposal-forge/
 │   ├── ROADMAP.md
 │   ├── DOMAIN.md           # custom .ru/.com domain
 │   └── EMAIL.md            # real confirmation emails
+├── scripts/
+│   ├── check-scripts.mjs   # inline JS syntax check in CI
+│   └── check-links.mjs     # local link check in CI
+├── .github/
+│   ├── ISSUE_TEMPLATE/     # bug and feature forms
+│   ├── workflows/          # check on push/PR, archive on tag
+│   └── PULL_REQUEST_TEMPLATE.md
+├── SECURITY.md
+├── CODE_OF_CONDUCT.md
 ├── publish.ps1
 ├── set-domain.ps1          # writes CNAME for a custom domain
 ├── CHANGELOG.md

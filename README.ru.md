@@ -4,13 +4,15 @@
 [![Stack: HTML + CSS + JS](https://img.shields.io/badge/stack-HTML%20%2B%20CSS%20%2B%20JS-orange.svg)](app/index.html)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-[English version](README.md) · [Русская версия](README.ru.md)
+**Язык / Language:** [Русский](README.ru.md) · [English](README.md)
+
+Язык и страну можно выбрать сразу на первом экране [лендинга](https://nononamix-web.github.io/proposal-forge/) — выбор подставит валюту и налог в генераторе и перейдёт вместе с вами в приложение. Прямые ссылки: [RU · Россия](https://nononamix-web.github.io/proposal-forge/?lang=ru&country=RU) · [EN · США](https://nononamix-web.github.io/proposal-forge/?lang=en&country=US).
 
 **Коммерческое предложение за 30 секунд.** Открытый генератор КП для фрилансеров и небольших агентств: живой предпросмотр, расчёт стоимости, экспорт в HTML, печать в PDF и **работающая регистрация с личным кабинетом**. Без сервера и без внешних зависимостей.
 
 Лендинг собран как печатная газета: жёсткие рамки, бегущая строка, крупная типографика и два калькулятора. Генератор — тёмная IT-панель с моноширинными подписями и вкладками настроек: язык, страна, темы и цвет.
 
-[Исходник](https://github.com/nononamix-web/proposal-forge) · [Лендинг](https://nononamix-web.github.io/proposal-forge/) · [Генератор](https://nononamix-web.github.io/proposal-forge/app/) · [Монетизация](docs/MONETIZATION.md) · [Свой домен .ru/.com](docs/DOMAIN.md)
+[Исходник](https://github.com/nononamix-web/proposal-forge) · [Лендинг](https://nononamix-web.github.io/proposal-forge/) · [Генератор](https://nononamix-web.github.io/proposal-forge/app/) · [Монетизация](docs/MONETIZATION.md) · [Свой домен .ru/.com](docs/DOMAIN.md) · [Как внести вклад](CONTRIBUTING.md) · [Безопасность](SECURITY.md)
 
 ![Интерфейс ProposalForge](assets/preview.png)
 
@@ -95,6 +97,15 @@ proposal-forge/
 │   ├── ROADMAP.md          # что дальше
 │   ├── DOMAIN.md           # как подключить .ru или .com
 │   └── EMAIL.md            # как получать код подтверждения на почту
+├── scripts/
+│   ├── check-scripts.mjs   # проверка inline-JS в CI
+│   └── check-links.mjs     # проверка локальных ссылок в CI
+├── .github/
+│   ├── ISSUE_TEMPLATE/     # формы бага и идеи
+│   ├── workflows/          # проверка на push/PR, архив по тегу
+│   └── PULL_REQUEST_TEMPLATE.md
+├── SECURITY.md
+├── CODE_OF_CONDUCT.md
 ├── publish.ps1
 ├── set-domain.ps1          # создаёт файл CNAME для домена
 ├── CHANGELOG.md
