@@ -2,6 +2,15 @@
 
 Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/). Проект следует [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.4.0] — 2026-11-28
+
+### Добавлено
+
+- Установка ProposalForge как приложения на рабочий стол: PWA-манифест, иконки 192/512, сервис-воркер с офлайн-кэшем.
+- Кнопка «Установить» в шапке лендинга, появляется при поддержке `beforeinstallprompt`.
+- `install-desktop.ps1`: создаёт ярлык ProposalForge на рабочем столе и в меню Пуск, открывает генератор в отдельном окне Chrome/Edge; флаг `-Local` для локального файла.
+- Инструкция [docs/DESKTOP.md](docs/DESKTOP.md) на RU/EN.
+
 ## [1.3.5] — 2026-11-28
 
 ### Изменено

@@ -18,6 +18,7 @@ body:
         - Generator
         - Account / Кабинет
         - Export / PDF
+        - Desktop install / Установка
         - Examples / Примеры
         - Docs / Документация
     validations:

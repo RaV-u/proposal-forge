@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ProposalForge — КП за 30 секунд, без вдохновения и таблиц</title>
 <meta name="description" content="Генератор коммерческих предложений с личным кабинетом. Считает стоимость, собирает документ и сохраняет ваши КП в браузере.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="theme-color" content="#2f4bff">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <style>
   :root {
@@ -340,6 +344,7 @@
       <a href="#prices" data-i18n="navPrice">Цена</a>
     </nav>
     <a class="btn small" href="https://github.com/nononamix-web/proposal-forge" target="_blank" rel="noopener">★ GitHub</a>
+    <button class="btn small blue" id="installBtn" type="button" data-i18n="installApp" style="display:none">Установить</button>
     <button class="btn small" type="button" data-auth-open data-auth-state>Войти</button>
     <a class="btn small blue" href="app/index.html" data-i18n="navOpen">Открыть →</a>
   </div>
@@ -563,7 +568,7 @@
   var TEXT = {
     ru: {
       ticker1: 'КП ЗА 30 СЕКУНД', ticker2: 'СВОИ КП В БРАУЗЕРЕ', ticker3: 'БЕЗ СЕРВЕРА И БЕЗ ТАБЛИЦ',
-      navRules: 'Правила', navFeatures: 'Что внутри', navCalc: 'Счёт', navAccount: 'Кабинет', navPrice: 'Цена', navOpen: 'Открыть →',
+      navRules: 'Правила', navFeatures: 'Что внутри', navCalc: 'Счёт', navAccount: 'Кабинет', navPrice: 'Цена', navOpen: 'Открыть →', installApp: 'Установить',
       langLabel: 'Язык', countryLabel: 'Страна', localeHint: 'Подставит валюту и налог в генераторе',
       heroEyebrow: 'Для тех, кто третий раз копирует КП из старого файла',
       heroH1a: 'КП за 30 секунд.', heroH1b: 'Без вдохновения', heroH1c: 'и без таблиц.',
@@ -602,7 +607,7 @@
     },
     en: {
       ticker1: 'PROPOSAL IN 30 SECONDS', ticker2: 'YOUR PROPOSALS IN THE BROWSER', ticker3: 'NO SERVER, NO SPREADSHEETS',
-      navRules: 'Rules', navFeatures: 'Inside', navCalc: 'Math', navAccount: 'Account', navPrice: 'Price', navOpen: 'Open →',
+      navRules: 'Rules', navFeatures: 'Inside', navCalc: 'Math', navAccount: 'Account', navPrice: 'Price', navOpen: 'Open →', installApp: 'Install',
       langLabel: 'Language', countryLabel: 'Country', localeHint: 'Sets currency and tax in the generator',
       heroEyebrow: 'For anyone who has copied the same proposal three times',
       heroH1a: 'Proposal in 30 seconds.', heroH1b: 'No inspiration', heroH1c: 'and no spreadsheets.',
@@ -707,6 +712,39 @@
   });
 
   apply();
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+
+  var button = document.getElementById('installBtn');
+  var prompt = null;
+
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault();
+    prompt = event;
+    button.style.display = '';
+  });
+
+  button.addEventListener('click', function () {
+    if (!prompt) return;
+    prompt.prompt();
+    prompt.userChoice.then(function () {
+      prompt = null;
+      button.style.display = 'none';
+    });
+  });
+
+  window.addEventListener('appinstalled', function () {
+    prompt = null;
+    button.style.display = 'none';
+  });
 })();
 </script>
 </body>

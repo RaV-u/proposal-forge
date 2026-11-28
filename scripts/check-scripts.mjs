@@ -1,7 +1,18 @@
 import { readFileSync } from 'node:fs';
 
 const files = ['index.html', 'app/index.html'];
+const standalone = ['sw.js'];
 let failed = false;
+
+for (const file of standalone) {
+  try {
+    new Function(readFileSync(file, 'utf8'));
+    console.log(`ok   ${file}`);
+  } catch (error) {
+    failed = true;
+    console.error(`FAIL ${file}: ${error.message}`);
+  }
+}
 
 for (const file of files) {
   const html = readFileSync(file, 'utf8');

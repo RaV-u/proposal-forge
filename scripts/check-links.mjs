@@ -9,7 +9,7 @@ function listFiles(dir) {
     if (skipDirs.has(entry.name)) continue;
     const full = join(dir, entry.name);
     if (entry.isDirectory()) out.push(...listFiles(full));
-    else if (/\.(html|md|ya?ml)$/.test(entry.name)) out.push(full);
+    else if (/\.(html|md|ya?ml|webmanifest)$/.test(entry.name)) out.push(full);
   }
   return out;
 }

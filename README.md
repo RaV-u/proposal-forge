@@ -11,7 +11,7 @@ Choose language and country right on the first screen of the [landing page](http
 
 A static commercial proposal generator for freelancers and small studios. Fill in the client, scope and price on the left; get a printable document on the right. Export it as a standalone HTML file or print it to PDF.
 
-[Source](https://github.com/nononamix-web/proposal-forge) · [Landing page](https://nononamix-web.github.io/proposal-forge/) · [Open generator](https://nononamix-web.github.io/proposal-forge/app/) · [Examples](examples/) · [Monetization notes](docs/MONETIZATION.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Source](https://github.com/nononamix-web/proposal-forge) · [Landing page](https://nononamix-web.github.io/proposal-forge/) · [Open generator](https://nononamix-web.github.io/proposal-forge/app/) · [Examples](examples/) · [Monetization notes](docs/MONETIZATION.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Desktop install](docs/DESKTOP.md)
 
 ![ProposalForge interface](assets/preview.png)
 
@@ -33,6 +33,7 @@ Writing the same proposal from scratch takes 20–40 minutes: structure, price, 
 - Signup with a six-digit code. In demo mode the code is shown on screen; passwords are hashed with PBKDF2 + salt via Web Crypto and never leave the browser.
 - Local account: saved proposals, open and delete, autosave on every edit.
 - Two calculators on the landing page: price from rate/hours and rate from a target monthly income.
+- Installable on the desktop: PWA with an offline cache, plus `install-desktop.ps1` for a standalone Chrome/Edge shortcut on Windows. See [docs/DESKTOP.md](docs/DESKTOP.md).
 - User input is escaped before it is inserted into the document.
 
 ## Run it
@@ -77,12 +78,17 @@ It checks repository links, makes a commit and prints the remote commands. Git i
 ```text
 proposal-forge/
 ├── index.html              # landing page with two calculators and account panel
+├── manifest.webmanifest    # PWA install metadata
+├── sw.js                   # offline cache for the installed app
+├── install-desktop.ps1     # creates a Windows desktop/Start Menu shortcut
 ├── app/
 │   └── index.html          # generator, no build and no dependencies
 ├── assets/
 │   ├── auth.js             # signup, login, proposal history
 │   ├── logo.svg
-│   └── preview.png
+│   ├── preview.png
+│   ├── icon-192.png
+│   └── icon-512.png
 ├── examples/
 │   ├── README.md           # index of examples
 │   ├── sample-kp.html      # classic theme, RU
@@ -92,7 +98,8 @@ proposal-forge/
 │   ├── MONETIZATION.md
 │   ├── ROADMAP.md
 │   ├── DOMAIN.md           # custom .ru/.com domain
-│   └── EMAIL.md            # real confirmation emails
+│   ├── EMAIL.md            # real confirmation emails
+│   └── DESKTOP.md          # install as a desktop app
 ├── scripts/
 │   ├── check-scripts.mjs   # inline JS syntax check in CI
 │   └── check-links.mjs     # local link check in CI
