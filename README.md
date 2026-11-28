@@ -63,7 +63,7 @@ The site is published from `main`, repository root:
 - Landing page: <https://nononamix-web.github.io/proposal-forge/>
 - Generator: <https://nononamix-web.github.io/proposal-forge/app/>
 
-`.nojekyll` is in the root, so Pages serves the files as-is. For a custom `.ru` or `.com` domain, add a `CNAME` and set the DNS records described in [docs/DOMAIN.md](docs/DOMAIN.md).
+`.nojekyll` is in the root, so Pages serves the files as-is. The custom domain <https://proposalforgfrilans.com> is configured in `CNAME` and GitHub Pages; it starts working after purchase and DNS setup described in [docs/DOMAIN.md](docs/DOMAIN.md). The GitHub Pages URL above keeps working as a fallback.
 
 To prepare a local checkout for publishing, run:
 

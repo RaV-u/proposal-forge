@@ -1,70 +1,55 @@
-# Как получить адрес вида proposalforge.ru или .com
+# Домен ProposalForge
 
-GitHub Pages даёт бесплатный адрес `https://ЛОГИН.github.io/proposal-forge/`. Он уже не локальный — сайт доступен всем. Но чтобы адрес заканчивался на `.ru` или `.com`, нужно купить домен и указать его в настройках репозитория.
+Выбранный адрес: **https://proposalforgfrilans.com**
 
-## Коротко
+Домен проверен через RDAP 28.11.2026 и выглядит свободным. Файл `CNAME` в корне репозитория и настройка GitHub Pages уже указывают на него. Осталось купить домен у регистратора и добавить DNS-записи — после этого адрес заработает.
 
-1. Купить домен.
-2. В GitHub: **Settings → Pages → Custom domain** → ввести домен → Save.
-3. У регистратора добавить DNS-записи на IP GitHub Pages.
-4. Подождать 10–60 минут и включить **Enforce HTTPS**.
+> RDAP показывает, что домен не зарегистрирован. Окончательно доступность подтвердит форма регистратора в момент покупки.
 
-## 1. Где купить
-
-| Регистратор | Примерная цена | Комментарий |
-| --- | --- | --- |
-| Cloudflare Registrar | ~$10/год | Без наценки, лучший выбор по цене |
-| Namecheap | ~$10–12/год | Удобный интерфейс |
-| Reg.ru | ~500–900 ₽/год | Российский регистратор, оплата картой |
-
-Выберите имя: `proposalforge.ru`, `proposalforge.com`, `pf-generator.ru` и т.п. Хорошие имена часто заняты — это нормально.
-
-## 2. DNS-записи
-
-В личном кабинете регистратора найдите «Управление DNS» и добавьте:
-
-**Если хотите адрес без `www` (например, `proposalforge.ru`):**
+## Что сделать у регистратора
 
 | Тип | Имя | Значение |
 | --- | --- | --- |
-| A | `@` | 185.199.108.153 |
-| A | `@` | 185.199.109.153 |
-| A | `@` | 185.199.110.153 |
-| A | `@` | 185.199.111.153 |
+| A | `@` | `185.199.108.153` |
+| A | `@` | `185.199.109.153` |
+| A | `@` | `185.199.110.153` |
+| A | `@` | `185.199.111.153` |
+| CNAME | `www` | `nononamix-web.github.io` |
 
-**Если хотите и `www` тоже:**
+TTL можно оставить по умолчанию или поставить `3600`.
 
-| Тип | Имя | Значение |
-| --- | --- | --- |
-| CNAME | `www` | `ЛОГИН.github.io` |
+## Что уже сделано в GitHub
 
-Лучше добавить и A-записи, и CNAME — тогда работают оба варианта адреса. TTL поставьте 3600 или оставьте по умолчанию.
+- В корне репозитория лежит `CNAME` со строкой `proposalforgfrilans.com`.
+- GitHub Pages настроен на этот домен через API.
+- После обновления DNS (10–60 минут, иногда до суток) включите **Settings → Pages → Enforce HTTPS**.
 
-## 3. Сторона GitHub
-
-После сохранения домена в **Settings → Pages → Custom domain** в корне репозитория появится файл `CNAME` с одной строкой — именем домена. Можно добавить его вручную через скрипт:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\set-domain.ps1 -Domain "proposalforge.ru"
-```
-
-Затем:
-
-1. Дождитесь проверки домена GitHub (обычно 10–60 минут, иногда до суток).
-2. Поставьте галочку **Enforce HTTPS**.
-3. Откройте `https://ваш-домен` — должен загрузиться лендинг.
-
-## 4. Проверка
+Проверить можно так:
 
 ```powershell
-nslookup proposalforge.ru
+nslookup proposalforgfrilans.com
 ```
 
 В ответе должны быть четыре IP `185.199.108–111.153`.
 
-## Важные моменты
+## Если домен перехватят до покупки
 
-- Домен нужно **продлевать ежегодно**, иначе сайт снова станет недоступным.
-- Если домен на `.ru`, для GitHub Pages это работает так же, как `.com`.
-- Бесплатных доменов вида `site.ru` без покупки не бывает. Бесплатны только поддомены вроде `username.github.io`, `app.netlify.app`, `vercel.app` — они не заканчиваются на `.ru`/`.com`.
-- Если домен уже куплен — скажите мне его имя, я добавлю `CNAME` и после авторизации GitHub настрою всё через API.
+Свободные похожие варианты, проверенные в тот же день:
+
+- `proposalforgefrilans.com`
+- `proposal-forge-frilans.com`
+- `proposalfrilans.com`
+- `proposalforgeru.com`
+- `pf-frilans.com`
+- `kpfrilans.com`
+- `frilanskp.com`
+
+Если выберете другой, пересоздайте `CNAME`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\set-domain.ps1 -Domain "нужный-домен.com"
+```
+
+## English
+
+The chosen domain `proposalforgfrilans.com` was free according to RDAP on 28 Nov 2026. `CNAME` and GitHub Pages are already configured for it. Buy the domain, point the DNS records above, wait for propagation, then enable **Enforce HTTPS**. The current fallback address stays <https://nononamix-web.github.io/proposal-forge/>.

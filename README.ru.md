@@ -67,7 +67,7 @@ Start-Process "app\index.html"
 
 Источник Pages — ветка `main`, корень репозитория. Файл `.nojekyll` уже лежит в корне — GitHub Pages не будет пропускать файлы через Jekyll.
 
-Для собственного домена `.ru` или `.com` добавьте `CNAME` и настройте DNS по инструкции в [`docs/DOMAIN.md`](docs/DOMAIN.md).
+Свой домен <https://proposalforgfrilans.com> уже прописан в `CNAME` и настройках GitHub Pages. Он заработает после покупки и настройки DNS по инструкции в [`docs/DOMAIN.md`](docs/DOMAIN.md). Адрес `github.io` продолжает работать как запасной.
 
 Локально подготовить всё к публикации можно командой:
 
