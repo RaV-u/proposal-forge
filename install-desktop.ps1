@@ -25,6 +25,10 @@ if (-not $browser) {
   throw 'Chrome or Edge not found. Install one, or use the PWA install button in the browser.'
 }
 
+$icon = Join-Path $PSScriptRoot 'assets\icon.ico'
+$iconLocation = $browser + ',0'
+if (Test-Path -LiteralPath $icon) { $iconLocation = $icon }
+
 $targets = @(
   (Join-Path ([Environment]::GetFolderPath('Desktop')) 'ProposalForge.lnk'),
   (Join-Path (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs') 'ProposalForge.lnk')
@@ -35,7 +39,7 @@ foreach ($target in $targets) {
   $shortcut = $shell.CreateShortcut($target)
   $shortcut.TargetPath = $browser
   $shortcut.Arguments = '--app="' + $url + '"'
-  $shortcut.IconLocation = $browser + ',0'
+  $shortcut.IconLocation = $iconLocation
   $shortcut.Description = 'ProposalForge - commercial proposals in 30 seconds'
   $shortcut.WorkingDirectory = Split-Path -Parent $browser
   $shortcut.Save()

@@ -92,7 +92,8 @@ proposal-forge/
 │   ├── logo.svg
 │   ├── preview.png
 │   ├── icon-192.png
-│   └── icon-512.png
+│   ├── icon-512.png
+│   └── icon.ico
 ├── examples/
 │   ├── README.md           # указатель примеров
 │   ├── sample-kp.html      # классическая тема, RU
