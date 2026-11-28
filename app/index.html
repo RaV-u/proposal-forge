@@ -412,6 +412,16 @@
       <input type="text" data-field="clientContact">
       <label data-i18n="projectName">Название проекта</label>
       <input type="text" data-field="projectTitle">
+      <div class="grid2">
+        <div>
+          <label data-i18n="proposalNumberLabel">Номер предложения</label>
+          <input type="text" data-field="proposalNumber" placeholder="KP-2026-001">
+        </div>
+        <div>
+          <label data-i18n="issueDateLabel">Дата выпуска</label>
+          <input type="text" data-field="issueDate" placeholder="28 ноября 2026">
+        </div>
+      </div>
       <label data-i18n="introLabel">Введение (через Enter — абзацы)</label>
       <textarea data-field="intro" rows="4"></textarea>
       <label data-i18n="validUntilLabel">Действительно до</label>
@@ -635,7 +645,7 @@
     ru: {
       sender: 'Отправитель', senderName: 'Имя или компания', site: 'Сайт',
       clientProject: 'Клиент и проект', clientCompany: 'Компания клиента', contact: 'Контактное лицо',
-      projectName: 'Название проекта', introLabel: 'Введение (через Enter — абзацы)', validUntilLabel: 'Действительно до',
+      projectName: 'Название проекта', proposalNumberLabel: 'Номер предложения', issueDateLabel: 'Дата выпуска', introLabel: 'Введение (через Enter — абзацы)', validUntilLabel: 'Действительно до',
       when: 'Что и когда', deliverablesLabel: 'Задачи / результат — по строке',
       deliverablesHint: 'Строки можно начинать с «- » — тире уберётся.',
       stagesLabel: 'Этапы — по строке, «Название — срок»',
@@ -658,12 +668,12 @@
       timelineTitle: 'Этапы и сроки', cost: 'Стоимость', fixed: 'Фиксированная стоимость',
       discount: 'Скидка', tax: 'Налог / НДС', total: 'Итого', signature: 'Подпись и дата',
       approved: 'Согласовано', client: 'Клиент', yourName: 'Ваше имя', prepared: 'Предложение подготовлено',
-      validUntilWord: 'до', hourShort: 'ч'
+      proposalNumberWord: '№', validUntilWord: 'до', hourShort: 'ч'
     },
     en: {
       sender: 'Sender', senderName: 'Name or company', site: 'Website',
       clientProject: 'Client and project', clientCompany: 'Client company', contact: 'Contact person',
-      projectName: 'Project name', introLabel: 'Introduction (Enter for paragraphs)', validUntilLabel: 'Valid until',
+      projectName: 'Project name', proposalNumberLabel: 'Proposal number', issueDateLabel: 'Issue date', introLabel: 'Introduction (Enter for paragraphs)', validUntilLabel: 'Valid until',
       when: 'Scope and timing', deliverablesLabel: 'Deliverables — one per line',
       deliverablesHint: 'Lines can start with "- " — the prefix is removed.',
       stagesLabel: 'Milestones — one per line, "Name — deadline"',
@@ -686,7 +696,7 @@
       timelineTitle: 'Timeline', cost: 'Cost', fixed: 'Fixed price',
       discount: 'Discount', tax: 'Tax', total: 'Total', signature: 'Signature and date',
       approved: 'Approved', client: 'Client', yourName: 'Your name', prepared: 'Proposal prepared',
-      validUntilWord: 'until', hourShort: 'h'
+      proposalNumberWord: 'No.', validUntilWord: 'until', hourShort: 'h'
     }
   };
 
@@ -734,6 +744,8 @@
     clientCompany: 'ООО «Горка»',
     clientContact: 'Иван Петров, отдел маркетинга',
     projectTitle: 'Редизайн лендинга и настройка аналитики',
+    proposalNumber: 'KP-2026-001',
+    issueDate: '28 ноября 2026',
     intro: 'Лендинг есть, заявок мало. С первого экрана не понятно, что вы предлагаете, и не видно, откуда приходят клиенты.\n\nПредлагаю переписать первый экран, упростить структуру и поставить аналитику. Тогда будет видно, где человек уходит.',
     validUntil: '31 декабря 2026',
     deliverables: 'Аудит текущего лендинга и трёх конкурентов\nПрототип с новой структурой и главным экраном\nДизайн в вашем фирменном стиле (Figma)\nВёрстка и адаптив под мобильные\nНастройка событий и дашборда в Яндекс.Метрике',
@@ -755,7 +767,7 @@
 
   var EMPTY = {
     senderName: '', senderEmail: '', senderSite: '',
-    clientCompany: '', clientContact: '', projectTitle: '', intro: '', validUntil: '',
+    clientCompany: '', clientContact: '', projectTitle: '', proposalNumber: defaultProposalNumber(), issueDate: today(), intro: '', validUntil: '',
     deliverables: '', timeline: '',
     priceMode: 'fixed', fixedPrice: '', hourlyRate: '', hours: '', discount: '', tax: '',
     currency: 'RUB', paymentTerms: '', theme: 'classic', accent: '#2563eb',
@@ -832,6 +844,23 @@
     }
   }
 
+  function defaultProposalNumber() {
+    var year = new Date().getFullYear();
+    var numberKey = 'pf.proposalNumber.' + proposalId;
+    try {
+      var existing = localStorage.getItem(numberKey);
+      if (existing) return existing;
+      var sequenceKey = 'pf.proposalSequence.' + year;
+      var sequence = parseInt(localStorage.getItem(sequenceKey) || '0', 10) + 1;
+      localStorage.setItem(sequenceKey, String(sequence));
+      var number = 'KP-' + year + '-' + String(sequence).padStart(3, '0');
+      localStorage.setItem(numberKey, number);
+      return number;
+    } catch (e) {
+      return 'KP-' + year + '-001';
+    }
+  }
+
   function calc(state) {
     var base = state.priceMode === 'hourly'
       ? num(state.hourlyRate) * num(state.hours)
@@ -861,7 +890,8 @@
     if (contacts) html.push('<div class="p-contact">' + contacts + '</div>');
     html.push('</div></div>');
     html.push('<div class="p-doc"><div class="p-doc-title">' + tr('docTitle') + '</div>');
-    html.push('<div class="p-meta">' + esc(today()) + '</div>');
+    if (s.proposalNumber) html.push('<div class="p-meta">' + tr('proposalNumberWord') + ' ' + esc(s.proposalNumber) + '</div>');
+    if (s.issueDate) html.push('<div class="p-meta">' + esc(s.issueDate) + '</div>');
     if (s.validUntil) html.push('<div class="p-meta">' + tr('validUntilWord') + ' ' + esc(s.validUntil) + '</div>');
     html.push('</div></div><div class="p-rule"></div>');
 
