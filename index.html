@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProposalForge — КП, которое продаёт, пока вы спите</title>
+<meta name="description" content="Генератор коммерческих предложений с личным кабинетом. Считает стоимость, собирает документ и сохраняет ваши КП в браузере.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<style>
+  :root {
+    --paper: #f3f0e8;
+    --ink: #12151f;
+    --blue: #2f4bff;
+    --orange: #ff5a36;
+    --muted: #667085;
+    --line: #12151f;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input, select { font: inherit; }
+  .wrap { width: min(1140px, calc(100% - 40px)); margin: 0 auto; }
+  .mono { font-family: "Courier New", monospace; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .serif { font-family: Georgia, "Times New Roman", serif; }
+
+  .ticker {
+    background: var(--ink); color: var(--paper);
+    overflow: hidden; white-space: nowrap;
+    border-bottom: 2px solid var(--ink);
+    padding: 8px 0;
+    font-size: 11px;
+  }
+  .ticker-track { display: inline-block; animation: ticker 28s linear infinite; }
+  .ticker span { padding: 0 22px; }
+  .ticker em { color: var(--orange); font-style: normal; }
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  header {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(243,240,232,.72);
+    backdrop-filter: blur(18px) saturate(170%);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    border-bottom: 2px solid var(--ink);
+    box-shadow: 0 8px 30px rgba(18,21,31,.08), inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .nav { display: flex; align-items: center; gap: 18px; height: 70px; }
+  .logo { display: flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: -.03em; font-size: 17px; }
+  .logo img { width: 34px; height: 34px; }
+  .nav-links { display: flex; gap: 6px; margin-left: auto; font-size: 12px; font-weight: 700; }
+  .nav-links a {
+    padding: 7px 11px; border-radius: 99px;
+    border: 1px solid rgba(18,21,31,.16);
+    background: rgba(255,253,247,.55);
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 4px 12px rgba(18,21,31,.07);
+    transition: all .2s ease;
+  }
+  .nav-links a:hover { color: var(--blue); border-color: rgba(47,75,255,.45); background: rgba(255,255,255,.8); }
+  .nav-links a.active {
+    color: #fff; border-color: rgba(255,255,255,.5);
+    background: linear-gradient(135deg, rgba(47,75,255,.95), rgba(109,132,255,.9));
+    box-shadow: 0 6px 18px rgba(47,75,255,.3), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 16px; border: 2px solid var(--ink); border-radius: 10px;
+    background: var(--paper); color: var(--ink);
+    font-size: 13px; font-weight: 800; cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform .14s ease, box-shadow .14s ease, background .14s ease;
+  }
+  .btn:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--ink); }
+  .btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn.blue { background: var(--blue); color: #fff; }
+  .btn.orange { background: var(--orange); color: var(--ink); }
+  .btn.small { padding: 8px 12px; font-size: 12px; box-shadow: 3px 3px 0 var(--ink); }
+  .nav [data-auth-state] { min-width: 78px; }
+
+  .hero { padding: 70px 0 30px; position: relative; }
+  .hero-grid { display: grid; grid-template-columns: 1.06fr .94fr; gap: 52px; align-items: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 9px;
+    border: 2px solid var(--ink); border-radius: 99px;
+    padding: 6px 13px; font-size: 11px; background: #fffdf7;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); display: block; }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(44px, 6.4vw, 78px);
+    line-height: .98; letter-spacing: -.055em;
+    margin: 24px 0 22px;
+  }
+  h1 .mark { position: relative; display: inline-block; color: var(--blue); }
+  h1 .mark::after {
+    content: ""; position: absolute; left: -2%; right: -2%; bottom: .04em;
+    height: .16em; background: var(--orange); opacity: .55;
+    transform: rotate(-1.5deg); z-index: -1;
+  }
+  .hero-lead { font-size: 16px; max-width: 520px; color: #3d4454; }
+  .hero-lead b { background: #ffe9a8; padding: 0 4px; }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+  .scribble { width: 220px; height: 24px; margin: 20px 0 0; display: block; }
+
+  .hero-visual { position: relative; }
+  .frame {
+    border: 2px solid var(--ink); border-radius: 14px;
+    background: #fffdf7; box-shadow: 10px 10px 0 var(--ink);
+    overflow: hidden; transform: rotate(1.2deg);
+  }
+  .frame-bar {
+    display: flex; align-items: center; gap: 6px;
+    padding: 9px 13px; border-bottom: 2px solid var(--ink);
+    font-size: 10px;
+  }
+  .frame-bar i { width: 9px; height: 9px; border: 1.5px solid var(--ink); border-radius: 50%; display: block; background: var(--orange); }
+  .frame-bar i:nth-child(2) { background: #ffd84d; }
+  .frame-bar i:nth-child(3) { background: #67d98b; }
+  .frame-bar span { margin-left: 8px; }
+  .frame img { display: block; width: 100%; height: auto; }
+  .sticker {
+    position: absolute; right: -18px; top: -26px;
+    background: var(--orange); border: 2px solid var(--ink);
+    border-radius: 50%; width: 118px; height: 118px;
+    display: grid; place-items: center; text-align: center;
+    font-family: Georgia, serif; font-size: 17px; font-weight: 700;
+    line-height: 1.1; transform: rotate(13deg);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .sticker small { display: block; font: 700 9px "Courier New", monospace; letter-spacing: .1em; }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border: 2px solid var(--ink); border-radius: 12px;
+    background: #fffdf7; box-shadow: 6px 6px 0 var(--ink);
+    margin: 40px 0 0; overflow: hidden;
+  }
+  .stat { padding: 18px 20px; border-right: 2px solid var(--ink); }
+  .stat:last-child { border-right: 0; }
+  .stat b { display: block; font-family: Georgia, serif; font-size: 32px; letter-spacing: -.04em; }
+  .stat span { font: 700 10px "Courier New", monospace; letter-spacing: .1em; color: var(--muted); }
+
+  section { padding: 80px 0; }
+  .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 34px; }
+  .section-head h2 {
+    font-family: Georgia, serif; font-size: clamp(32px, 4.4vw, 52px);
+    line-height: 1.05; letter-spacing: -.045em; margin: 8px 0 0;
+  }
+  .section-head p { max-width: 330px; color: var(--muted); font-size: 14px; margin: 0; }
+  .kicker { font: 700 10px "Courier New", monospace; letter-spacing: .18em; text-transform: uppercase; color: var(--blue); }
+
+  .manifesto { border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); background: #fffdf7; }
+  .m-row { display: grid; grid-template-columns: 90px 1fr auto; gap: 24px; align-items: center; padding: 26px 0; border-bottom: 1px dashed #b8bec9; }
+  .m-row:last-child { border-bottom: 0; }
+  .m-num { font-family: Georgia, serif; font-size: 38px; color: var(--blue); }
+  .m-text { font-family: Georgia, serif; font-size: clamp(20px, 2.6vw, 30px); line-height: 1.25; }
+  .m-tag { border: 2px solid var(--ink); border-radius: 99px; padding: 5px 12px; font: 700 10px "Courier New", monospace; white-space: nowrap; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .feature {
+    border: 2px solid var(--ink); border-radius: 14px; padding: 22px;
+    background: #fffdf7; box-shadow: 5px 5px 0 var(--ink);
+    transition: transform .16s ease, box-shadow .16s ease;
+  }
+  .feature:nth-child(2), .feature:nth-child(5) { transform: rotate(-.7deg); }
+  .feature:hover { transform: translate(-3px,-3px) rotate(0); box-shadow: 8px 8px 0 var(--blue); }
+  .feature .idx { font: 700 11px "Courier New", monospace; color: var(--orange); }
+  .feature h3 { font-family: Georgia, serif; font-size: 21px; margin: 14px 0 8px; }
+  .feature p { font-size: 13px; color: #4b5563; margin: 0; }
+
+  .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: stretch; }
+  .receipt {
+    border: 2px solid var(--ink); border-radius: 12px; background: #fffdf7;
+    box-shadow: 7px 7px 0 var(--ink); padding: 24px;
+    font-family: "Courier New", monospace;
+  }
+  .receipt h3 { font-family: Georgia, serif; font-size: 22px; margin: 0 0 4px; }
+  .receipt .line { display: flex; gap: 12px; align-items: center; margin: 14px 0; }
+  .receipt label { width: 110px; font-size: 11px; font-weight: 700; }
+  .receipt input {
+    flex: 1; min-width: 0; border: 2px solid var(--ink); border-radius: 7px;
+    padding: 9px 10px; font: 14px "Courier New", monospace; outline: none;
+  }
+  .receipt input:focus { background: #fff6c9; }
+  .receipt .total {
+    border-top: 2px dashed var(--ink); margin-top: 18px; padding-top: 16px;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .receipt .total span:first-child { font-size: 11px; font-weight: 700; }
+  .receipt .total b { font-family: Georgia, serif; font-size: 32px; color: var(--blue); }
+  .demo-copy h3 { font-family: Georgia, serif; font-size: clamp(26px,3vw,36px); line-height: 1.12; margin: 0 0 14px; }
+  .demo-copy p { color: #475569; font-size: 14px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; font-size: 14px; }
+  .check i { width: 20px; height: 20px; flex: 0 0 20px; border: 2px solid var(--ink); border-radius: 5px; background: var(--orange); display: grid; place-items: center; font: 700 12px "Courier New", monospace; }
+  .reverse {
+    margin-top: 26px; background: #0b1220; color: #e2e8f0;
+    border: 2px solid var(--ink); border-radius: 12px;
+    box-shadow: 7px 7px 0 var(--ink); padding: 24px;
+  }
+  .reverse-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+  .reverse-head .mono { font-size: 10px; color: var(--orange); }
+  .reverse-head b { font-family: Georgia, serif; font-size: 24px; }
+  .reverse-fields { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 16px; align-items: end; }
+  .reverse label { display: block; font: 700 10px "Courier New", monospace; color: #94a3b8; text-transform: uppercase; letter-spacing: .06em; }
+  .reverse input {
+    width: 100%; margin-top: 6px; border: 1px solid #29405e; border-radius: 8px;
+    background: #070d18; color: #e2e8f0; padding: 10px 11px;
+    font: 14px "Courier New", monospace; outline: none;
+  }
+  .reverse input:focus { border-color: #22d3ee; }
+  .rev-result { border-left: 2px dashed #334155; padding-left: 20px; min-width: 190px; }
+  .rev-result span { display: block; font: 700 10px "Courier New", monospace; color: #a3e635; letter-spacing: .08em; }
+  .rev-result b { display: block; font-family: Georgia, serif; font-size: 32px; color: #22d3ee; margin-top: 4px; }
+  @media (max-width: 900px) { .reverse-fields { grid-template-columns: 1fr 1fr; } .rev-result { border-left: 0; padding-left: 0; } }
+
+  .account { background: var(--ink); color: var(--paper); border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+  .account .kicker { color: var(--orange); }
+  .account .section-head h2 { color: var(--paper); }
+  .account .section-head p { color: #aab2c0; }
+  .account-panel { border: 2px solid var(--paper); border-radius: 14px; padding: 22px; background: #1a2031; }
+  .account-panel .pf-empty { border-color: #64748b; color: #aab2c0; }
+  .account-panel .pf-item { background: #fffdf7; color: var(--ink); }
+  .account-panel .pf-list { max-height: 340px; overflow: auto; padding-right: 4px; }
+  .account-cta { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; padding-top: 10px; }
+  .account-cta .btn { background: var(--orange); }
+
+  .prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .tier { position: relative; border: 2px solid var(--ink); border-radius: 14px; padding: 24px; background: #fffdf7; box-shadow: 5px 5px 0 var(--ink); }
+  .tier.mid { transform: rotate(-1deg); background: #fff4cf; }
+  .tier .flag { position: absolute; right: -10px; top: 16px; background: var(--blue); color: #fff; border: 2px solid var(--ink); padding: 4px 10px; font: 700 10px "Courier New", monospace; }
+  .tier h3 { font-family: Georgia, serif; font-size: 24px; margin: 0 0 6px; }
+  .tier .price { font-family: Georgia, serif; font-size: 38px; letter-spacing: -.04em; }
+  .tier .price small { font: 700 11px "Courier New", monospace; color: var(--muted); }
+  .tier ul { list-style: none; padding: 0; margin: 16px 0 0; font-size: 13px; }
+  .tier li { padding: 5px 0 5px 18px; position: relative; }
+  .tier li::before { content: "×"; position: absolute; left: 0; color: var(--orange); font-weight: 900; }
+
+  .final { text-align: center; padding: 90px 0 70px; }
+  .final h2 { font-family: Georgia, serif; font-size: clamp(36px,5vw,62px); letter-spacing: -.05em; line-height: 1; margin: 0 0 18px; }
+  .final p { color: #475569; margin-bottom: 26px; }
+
+  footer { border-top: 2px solid var(--ink); padding: 26px 0 40px; }
+  .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .wordmark {
+    font-family: Georgia, serif; font-size: clamp(56px, 13vw, 170px);
+    letter-spacing: -.07em; line-height: .8; text-align: center;
+    color: transparent; -webkit-text-stroke: 2px var(--ink);
+    opacity: .22; margin-top: 30px; user-select: none;
+  }
+
+  .reveal { opacity: 0; transform: translateY(18px); transition: .5s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    .hero-grid, .demo-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .nav [data-auth-state] { margin-left: auto; }
+    .cards, .prices { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat:nth-child(2) { border-right: 0; }
+    .stat:nth-child(-n+2) { border-bottom: 2px solid var(--ink); }
+    .m-row { grid-template-columns: 60px 1fr; }
+    .m-tag { grid-column: 2; justify-self: start; }
+    .sticker { right: -8px; width: 96px; height: 96px; font-size: 14px; }
+    section { padding: 58px 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ticker"><div class="ticker-track">
+  <span>КОММЕРЧЕСКОЕ ПРЕДЛОЖЕНИЕ ЗА 30 СЕКУНД</span><em>✳</em>
+  <span>ЛИЧНЫЙ КАБИНЕТ ДЛЯ КАЖДОГО ФРИЛАНСЕРА</span><em>✳</em>
+  <span>БЕЗ СЕРВЕРА. БЕЗ ПОДПИСКИ. БЕЗ САМООБМАНА</span><em>✳</em>
+  <span>КОММЕРЧЕСКОЕ ПРЕДЛОЖЕНИЕ ЗА 30 СЕКУНД</span><em>✳</em>
+  <span>ЛИЧНЫЙ КАБИНЕТ ДЛЯ КАЖДОГО ФРИЛАНСЕРА</span><em>✳</em>
+  <span>БЕЗ СЕРВЕРА. БЕЗ ПОДПИСКИ. БЕЗ САМООБМАНА</span><em>✳</em>
+</div></div>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top"><img src="assets/logo.svg" alt=""> ProposalForge</a>
+    <nav class="nav-links">
+      <a href="#manifesto">Манифест</a>
+      <a href="#features">Что внутри</a>
+      <a href="#demo">Калькулятор</a>
+      <a href="#account">Кабинет</a>
+      <a href="#prices">Цена</a>
+    </nav>
+    <!-- Замени nononamix-web на свой GitHub-логин -->
+    <a class="btn small" href="https://github.com/nononamix-web/proposal-forge" target="_blank" rel="noopener">★ GitHub</a>
+    <button class="btn small" type="button" data-auth-open data-auth-state>Войти</button>
+    <a class="btn small blue" href="app/index.html">Открыть →</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow"><i></i> Инструмент для тех, кто устал писать КП вручную</span>
+        <h1>КП, которое<br>продаёт, пока<br><span class="mark">вы спите.</span></h1>
+        <svg class="scribble" viewBox="0 0 220 24" fill="none" aria-hidden="true"><path d="M2 17c40-12 84-13 128-5 25 5 52 8 88-2" stroke="#2f4bff" stroke-width="3" stroke-linecap="round"/><path d="M170 15l18-6-6 15" stroke="#2f4bff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <p class="hero-lead">Заполни поля — получи готовый документ с расчётом, этапами и условиями. <b>Сохрани его в личном кабинете</b> и больше не ищи в почте прошлогодний файл.</p>
+        <div class="hero-actions">
+          <a class="btn blue" href="app/index.html">Запустить генератор →</a>
+          <button class="btn" type="button" data-auth-open>Создать аккаунт</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="sticker"><div>−2 часа<small>вашей жизни</small></div></div>
+        <div class="frame">
+          <div class="frame-bar"><i></i><i></i><i></i><span>proposalforge / генератор</span></div>
+          <img src="assets/preview.png" alt="Интерфейс генератора коммерческих предложений">
+        </div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>30 сек</b><span>на документ</span></div>
+      <div class="stat"><b>0 ₽</b><span>за базовую версию</span></div>
+      <div class="stat"><b>∞</b><span>предложений</span></div>
+      <div class="stat"><b>1 файл</b><span>весь продукт</span></div>
+    </div>
+  </div>
+
+  <section class="manifesto" id="manifesto">
+    <div class="wrap">
+      <div class="section-head"><div><div class="kicker">Манифест</div><h2>Три правила,<br>которых мы не нарушаем</h2></div><p>Но не потому что модно. А потому что иначе продукт становится таким же, как у всех.</p></div>
+      <div class="m-row"><div class="m-num">01</div><div class="m-text">Твои данные — твоя собственность. Никакой отправки на сервер.</div><span class="m-tag">ОФЛАЙН</span></div>
+      <div class="m-row"><div class="m-num">02</div><div class="m-text">Никакой регистрации, чтобы просто попробовать. Кабинет — по желанию.</div><span class="m-tag">СВОБОДА</span></div>
+      <div class="m-row"><div class="m-num">03</div><div class="m-text">Инструмент должен работать даже через пять лет. Один HTML-файл.</div><span class="m-tag">ДОЛГОВЕЧНОСТЬ</span></div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head"><div><div class="kicker">Что внутри</div><h2>Меньше экранов.<br>Больше результата.</h2></div><p>Каждая функция здесь — потому что она реально экономит время, а не потому что «так принято».</p></div>
+      <div class="cards">
+        <div class="feature reveal"><span class="idx">/01</span><h3>Живой документ</h3><p>Пишешь в левую колонку — справа сразу готовое КП. Без кнопки «обновить».</p></div>
+        <div class="feature reveal"><span class="idx">/02</span><h3>Честный расчёт</h3><p>Ставка, часы, скидка, налог и валюта. Итог пересчитывается на лету, без таблиц.</p></div>
+        <div class="feature reveal"><span class="idx">/03</span><h3>Этапы и сроки</h3><p>Строки превращаются в аккуратный таймлайн, который клиент реально прочитает.</p></div>
+        <div class="feature reveal"><span class="idx">/04</span><h3>Настройки под руку</h3><p>Язык, страна, валюта, налог, четыре темы и акцент — всё в одном окне «Настройки» прямо в генераторе.</p></div>
+        <div class="feature reveal"><span class="idx">/05</span><h3>Личный кабинет</h3><p>Регистрация с кодом: вводишь email, получаешь код, подтверждаешь — и история КП уже сохранена.</p></div>
+        <div class="feature reveal"><span class="idx">/06</span><h3>Экспорт куда угодно</h3><p>Отдельный HTML-файл, печать в PDF или копирование в письмо — без конвертеров.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="wrap">
+      <div class="demo-grid">
+        <div class="receipt reveal">
+          <h3>Пример расчёта</h3>
+          <div class="mono" style="font-size:10px;color:var(--muted)">покрути цифры — посчитаем вместе</div>
+          <div class="line"><label>СТАВКА / ЧАС</label><input id="calcRate" type="number" min="0" value="5000"></div>
+          <div class="line"><label>ЧАСОВ</label><input id="calcHours" type="number" min="0" value="40"></div>
+          <div class="line"><label>СКИДКА, %</label><input id="calcDiscount" type="number" min="0" max="100" value="5"></div>
+          <div class="total"><span>КЛИЕНТ ЗАПЛАТИТ</span><b id="calcTotal">190 000 ₽</b></div>
+          <a class="btn blue" style="width:100%;margin-top:20px" href="app/index.html">Сделать такое КП →</a>
+        </div>
+        <div class="demo-copy reveal">
+          <div class="kicker">Живой пример</div>
+          <h3>Не «просто генератор». А калькулятор продажи.</h3>
+          <p>Ты сам решаешь, сколько стоит твой час. Мы просто убираем арифметику из процесса и показываем честную сумму клиенту.</p>
+          <div class="check"><i>✓</i><span>Скидка и налог учитываются автоматически</span></div>
+          <div class="check"><i>✓</i><span>Валюта: рубли, доллары, евро, тенге</span></div>
+          <div class="check"><i>✓</i><span>Готовый файл можно отправить сразу после расчёта</span></div>
+          <div class="check"><i>✓</i><span>Пароль в аккаунте хэшируется через Web Crypto</span></div>
+        </div>
+      </div>
+      <div class="reverse reveal">
+        <div class="reverse-head"><span class="mono">// reverse calculator</span><b>Сколько стоит ваш час?</b></div>
+        <div class="reverse-fields">
+          <label>Хочу получать в месяц, ₽<input id="revIncome" type="number" min="0" value="200000"></label>
+          <label>Рабочих часов в неделю<input id="revHours" type="number" min="1" value="20"></label>
+          <label>Недель в месяце<input id="revWeeks" type="number" min="1" value="4"></label>
+          <div class="rev-result"><span>ВАША СТАВКА / ЧАС</span><b id="revRate">2 500 ₽</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="account" id="account">
+    <div class="wrap">
+      <div class="section-head"><div><div class="kicker">Личный кабинет</div><h2>Регистрация,<br>которая действительно работает</h2></div><p>Двухшаговая: пароль хэшируется через PBKDF2, на почту приходит код подтверждения. Аккаунт и история КП живут в вашем браузере.</p></div>
+      <div class="demo-grid">
+        <div class="account-panel reveal">
+          <div class="mono" style="font-size:10px;color:var(--orange);margin-bottom:14px">МОИ КОММЕРЧЕСКИЕ ПРЕДЛОЖЕНИЯ</div>
+          <div data-auth-proposals></div>
+        </div>
+        <div class="account-cta reveal">
+          <h3 style="font-family:Georgia,serif;font-size:28px;margin:0;line-height:1.15">Создай аккаунт.<br>Потом скажешь «спасибо».</h3>
+          <p style="color:#aab2c0;font-size:14px;max-width:380px">Все сгенерированные КП сохраняются в кабинете. Открыл другой проект — нажал «Открыть» и продолжил с того места.</p>
+          <button class="btn orange" type="button" data-auth-open>Зарегистрироваться →</button>
+          <div class="mono" style="font-size:10px;color:#667085">КОД НА ПОЧТУ · БЕЗ СПАМА · ДЕМО-РЕЖИМ ПОКАЗЫВАЕТ КОД НА ЭКРАНЕ</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="prices">
+    <div class="wrap">
+      <div class="section-head"><div><div class="kicker">Цена</div><h2>Бесплатно начать.<br>Платно — когда приносит результат.</h2></div><p>База открыта по MIT. Деньги — на удобстве, шаблонах и белой метке, а не на базовом функционале.</p></div>
+      <div class="prices">
+        <div class="tier reveal"><h3>Core</h3><div class="price">0 ₽ <small>/ навсегда</small></div><ul><li>Весь генератор</li><li>Личный кабинет</li><li>Экспорт и печать</li><li>Открытый код</li></ul></div>
+        <div class="tier mid reveal"><span class="flag">ВЫБОР ФРИЛАНСЕРА</span><h3>Pro</h3><div class="price">490 ₽ <small>/ месяц</small></div><ul><li>Шаблоны под ниши</li><li>Безлимитное хранилище КП</li><li>Свои цвета и бренд</li><li>Генерация текста через LLM</li></ul></div>
+        <div class="tier reveal"><h3>White-label</h3><div class="price">1 900 ₽ <small>/ разово</small></div><ul><li>Продаёте как свой продукт</li><li>Своя аудитория и цена</li><li>Обновления включены</li><li>Права на коммерцию по MIT</li></ul></div>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-top:18px">Это план монетизации, а не работающий платёжный шлюз. Подробнее — в <a href="docs/MONETIZATION.md" style="text-decoration:underline">docs/MONETIZATION.md</a>.</p>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2>Хватит писать КП.<br>Начни их собирать.</h2>
+      <p>Открой генератор, нажми «Заполнить примером» — и через 30 секунд документ готов.</p>
+      <a class="btn blue" href="app/index.html">Запустить ProposalForge →</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot"><span>© ProposalForge · MIT License</span><span>Сделано для тех, кто считает своё время деньгами</span></div>
+    <div class="wordmark">PROPOSALFORGE</div>
+  </div>
+</footer>
+
+<script src="assets/auth.js"></script>
+<script>
+(function () {
+  function num(value) { var n = parseFloat(String(value || '').replace(',', '.')); return isFinite(n) ? n : 0; }
+  function money(value) {
+    try { return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(value); }
+    catch (e) { return Math.round(value) + ' RUB'; }
+  }
+  function update() {
+    var rate = num(document.getElementById('calcRate').value);
+    var hours = num(document.getElementById('calcHours').value);
+    var discount = Math.min(100, Math.max(0, num(document.getElementById('calcDiscount').value)));
+    document.getElementById('calcTotal').textContent = money(rate * hours * (1 - discount / 100));
+  }
+  ['calcRate', 'calcHours', 'calcDiscount'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', update);
+  });
+  update();
+
+  function updateReverse() {
+    var income = num(document.getElementById('revIncome').value);
+    var hours = Math.max(1, num(document.getElementById('revHours').value));
+    var weeks = Math.max(1, num(document.getElementById('revWeeks').value));
+    document.getElementById('revRate').textContent = money(income / (hours * weeks));
+  }
+  ['revIncome', 'revHours', 'revWeeks'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', updateReverse);
+  });
+  updateReverse();
+
+  var blocks = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add('in'); observer.unobserve(entry.target); }
+      });
+    }, { threshold: .12 });
+    blocks.forEach(function (block) { observer.observe(block); });
+  } else {
+    blocks.forEach(function (block) { block.classList.add('in'); });
+  }
+
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
+  var navSections = navLinks.map(function (link) { return document.querySelector(link.getAttribute('href')); }).filter(Boolean);
+  var navTick = false;
+  function syncNav() {
+    var line = window.scrollY + 130;
+    var current = null;
+    navSections.forEach(function (section) {
+      if (section.offsetTop <= line) current = section.id;
+    });
+    navLinks.forEach(function (link) {
+      link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+    });
+    navTick = false;
+  }
+  window.addEventListener('scroll', function () {
+    if (navTick) return;
+    navTick = true;
+    window.requestAnimationFrame(syncNav);
+  }, { passive: true });
+  syncNav();
+})();
+</script>
+</body>
+</html>

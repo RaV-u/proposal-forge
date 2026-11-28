@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProposalForge — генератор коммерческих предложений</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --shell: #070b14;
+    --panel: #0b1220;
+    --panel-2: #101a2d;
+    --line: #1e293b;
+    --cy: #22d3ee;
+    --lime: #a3e635;
+    --txt: #e2e8f0;
+    --muted: #94a3b8;
+  }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: var(--shell);
+    color: var(--txt);
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+  .editor {
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    padding: 22px 22px 60px;
+    max-height: 100vh;
+    overflow: auto;
+    scrollbar-color: #334155 transparent;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .brand-mark {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--cy), var(--lime));
+    color: #04121c;
+    display: grid; place-items: center;
+    font-weight: 900;
+    box-shadow: 0 0 18px rgba(34,211,238,.35);
+  }
+  .brand-name { font-weight: 800; letter-spacing: -.02em; }
+  .brand-sub { font: 11px Consolas, "Courier New", monospace; color: var(--lime); margin-top: 3px; }
+  fieldset {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 14px 16px;
+    margin: 0 0 14px;
+    background: var(--panel-2);
+  }
+  legend {
+    font: 700 11px Consolas, "Courier New", monospace;
+    color: var(--cy);
+    padding: 0 6px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  label {
+    display: block;
+    font: 600 11px Consolas, "Courier New", monospace;
+    color: #bbc7d8;
+    margin: 10px 0 4px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  label:first-of-type { margin-top: 0; }
+  input[type=text], input[type=email], input[type=number], textarea, select {
+    width: 100%;
+    border: 1px solid #29405e;
+    border-radius: 8px;
+    padding: 9px 10px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--txt);
+    background: #070d18;
+    outline: none;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--cy);
+    box-shadow: 0 0 0 3px rgba(34,211,238,.14);
+  }
+  textarea { resize: vertical; min-height: 66px; line-height: 1.45; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .radio-row { display: flex; gap: 14px; margin-top: 6px; }
+  .radio-row label { margin: 0; display: flex; align-items: center; gap: 6px; color: var(--muted); text-transform: none; letter-spacing: 0; }
+  .hint { font: 11px Consolas, "Courier New", monospace; color: #64748b; margin-top: 5px; }
+  .editor-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid #29405e;
+    background: #0d1626;
+    color: #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 11px;
+    font: 600 11px Consolas, "Courier New", monospace;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--cy); color: #fff; }
+  .btn.primary { background: linear-gradient(90deg, #06b6d4, var(--cy)); border-color: var(--cy); color: #04121c; }
+  .btn.primary:hover { background: #67e8f9; color: #04121c; }
+  .stage {
+    padding: 22px 28px 70px;
+    min-width: 0;
+    background-image: radial-gradient(rgba(34,211,238,.055) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: rgba(11,18,32,.9);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 18px;
+  }
+  .toolbar-title { font: 700 12px Consolas, "Courier New", monospace; color: var(--cy); margin-right: auto; }
+  .toolbar-title::before { content: "> "; color: var(--lime); }
+  .paper-wrap { max-width: 820px; margin: 0 auto; }
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translate(-50%, 20px);
+    background: var(--cy);
+    color: #04121c;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font: 700 12px Consolas, "Courier New", monospace;
+    opacity: 0;
+    pointer-events: none;
+    transition: .2s ease;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Settings — liquid glass */
+  #settingsDialog {
+    border: 1px solid rgba(148,163,184,.34); border-radius: 18px; padding: 0;
+    width: min(620px, calc(100% - 28px)); max-height: 92vh;
+    background: rgba(11,18,32,.86); color: var(--txt);
+    backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%);
+    box-shadow: 0 24px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14), 0 0 50px rgba(34,211,238,.12);
+    font-family: "Segoe UI", system-ui, Arial, sans-serif;
+  }
+  #settingsDialog::backdrop { background: rgba(3,7,15,.76); backdrop-filter: blur(8px) saturate(120%); -webkit-backdrop-filter: blur(8px) saturate(120%); }
+  .set-head, .set-foot { background: rgba(255,255,255,.035); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .set-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+  .set-head .mono { font: 700 10px Consolas, "Courier New", monospace; color: var(--cy); letter-spacing: .1em; }
+  .set-head b { display: block; font-family: Georgia, serif; font-size: 23px; margin-top: 3px; }
+  .set-close { border: 1px solid #29405e; background: rgba(255,255,255,.06); color: var(--txt); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 18px; line-height: 1; }
+  .set-close:hover { border-color: var(--cy); background: rgba(34,211,238,.14); }
+  .set-tabs { display: flex; gap: 6px; margin: 14px 22px 2px; padding: 5px; border-radius: 13px; border: 1px solid rgba(148,163,184,.24); background: rgba(34,211,238,.07); backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
+  .set-tab { flex: 1; border: 1px solid transparent; border-radius: 9px; padding: 9px 10px; background: transparent; color: var(--muted); font: 700 10px Consolas, "Courier New", monospace; text-transform: uppercase; letter-spacing: .06em; cursor: pointer; transition: all .2s ease; }
+  .set-tab:hover { color: var(--txt); background: rgba(148,163,184,.14); }
+  .set-tab.active { color: #04121c; border-color: rgba(255,255,255,.45); background: linear-gradient(135deg, var(--cy), var(--lime)); box-shadow: 0 5px 16px rgba(34,211,238,.26), inset 0 1px 0 rgba(255,255,255,.5); }
+  body[data-ui="light"] .set-tab.active { color: #fff; }
+  .set-panel { display: none; }
+  .set-panel.active { display: block; animation: setIn .22s ease; }
+  @keyframes setIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .set-body { padding: 16px 22px 20px; overflow: auto; max-height: calc(92vh - 190px); }
+  .set-section { margin-bottom: 22px; }
+  .set-section:last-child { margin-bottom: 0; }
+  .set-section h4 { margin: 0 0 11px; font: 700 11px Consolas, "Courier New", monospace; color: var(--cy); text-transform: uppercase; letter-spacing: .08em; }
+  .set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .set-field label { display: block; margin: 0 0 5px; }
+  .set-field select, .set-field input[type=text], .set-field input[type=color] {
+    width: 100%; border: 1px solid rgba(148,163,184,.34); border-radius: 9px; background: rgba(7,13,24,.72);
+    color: var(--txt); padding: 9px 10px; font: 13px "Segoe UI", Arial, sans-serif; outline: none;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .set-field input[type=color] { height: 38px; padding: 3px; }
+  .set-field select:focus, .set-field input:focus { border-color: var(--cy); box-shadow: 0 0 0 3px rgba(34,211,238,.14); }
+  .set-note { font: 11px Consolas, "Courier New", monospace; color: #64748b; margin-top: 9px; line-height: 1.5; }
+  .set-swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .theme-card { border: 1px solid rgba(148,163,184,.3); border-radius: 10px; padding: 9px; background: rgba(13,22,38,.72); color: #cbd5e1; cursor: pointer; text-align: left; backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); transition: all .2s ease; }
+  .theme-card:hover { transform: translateY(-2px); border-color: var(--cy); }
+  .theme-card.active { border-color: var(--cy); background: rgba(34,211,238,.12); box-shadow: 0 0 0 2px rgba(34,211,238,.18), inset 0 1px 0 rgba(255,255,255,.16); }
+  .theme-card i { display: block; height: 24px; border-radius: 5px; margin-bottom: 8px; }
+  .theme-card b { font: 700 10px Consolas, "Courier New", monospace; text-transform: uppercase; }
+  .set-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 22px; border-top: 1px solid var(--line); }
+  body[data-ui="light"] #settingsDialog { background: rgba(255,255,255,.86); border-color: rgba(15,23,42,.16); box-shadow: 0 24px 70px rgba(15,23,42,.2), inset 0 1px 0 rgba(255,255,255,.9); }
+  body[data-ui="light"] .set-field select, body[data-ui="light"] .set-field input[type=text] { background: rgba(255,255,255,.8); color: #0f172a; border-color: #cbd5e1; }
+  body[data-ui="light"] .theme-card { background: rgba(248,250,252,.8); color: #334155; border-color: #cbd5e1; }
+  body[data-ui="light"] .theme-card.active { background: rgba(37,99,235,.1); }
+
+  body[data-ui="light"] { --shell: #eef2f7; --panel: #fff; --panel-2: #f8fafc; --line: #e2e8f0; --cy: #2563eb; --lime: #059669; --txt: #0f172a; --muted: #64748b; }
+  body[data-ui="light"] .editor, body[data-ui="light"] .toolbar { background: #fff; }
+  body[data-ui="light"] input[type=text], body[data-ui="light"] input[type=email], body[data-ui="light"] input[type=number], body[data-ui="light"] textarea, body[data-ui="light"] select { background: #fff; color: #0f172a; border-color: #cbd5e1; }
+  body[data-ui="light"] .btn { background: #fff; color: #334155; border-color: #cbd5e1; }
+  body[data-ui="light"] .btn.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+  body[data-ui="light"] .set-field select, body[data-ui="light"] .set-field input[type=text] { background: #fff; color: #0f172a; border-color: #cbd5e1; }
+  body[data-ui="light"] .theme-card { background: #f8fafc; color: #334155; border-color: #cbd5e1; }
+  body[data-ui="light"] .stage { background-image: none; }
+  body[data-ui="light"] .toast { background: #2563eb; color: #fff; }
+  body[data-ui="light"] .brand-sub { color: #059669; }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    .editor { max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
+    .stage { padding: 18px 12px 50px; }
+    .set-grid { grid-template-columns: 1fr; }
+    .set-swatches { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+<style id="proposal-styles">
+  #paper {
+    --accent: #2563eb;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --bg: #ffffff;
+    --soft: #f8fafc;
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 54px 58px 44px;
+    box-shadow: 0 18px 50px rgba(15,23,42,.13);
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  #paper[data-theme="classic"] {
+    --accent: #2563eb;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --bg: #ffffff;
+    --soft: #f8fafc;
+  }
+  #paper[data-theme="medieval"] {
+    --accent: #8b1e1e;
+    --ink: #3b2412;
+    --muted: #7a5a38;
+    --line: #c8a97a;
+    --bg: #f2e2c4;
+    --soft: #e9d4ae;
+    font-family: Georgia, "Times New Roman", serif;
+    border: 8px double #8b1e1e;
+    border-radius: 2px;
+  }
+  #paper[data-theme="medieval"] .p-logo { border-radius: 2px; border: 2px solid var(--ink); background: transparent; color: var(--accent); font-family: Georgia, serif; }
+  #paper[data-theme="medieval"] .p-rule { height: 6px; border-radius: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  #paper[data-theme="medieval"] .p-h1::first-letter { font-size: 1.5em; color: var(--accent); }
+  #paper[data-theme="medieval"] .p-price { border: 2px solid var(--line); }
+  #paper[data-theme="neon"] {
+    --accent: #22d3ee;
+    --ink: #e2e8f0;
+    --muted: #94a3b8;
+    --line: #1e3a5f;
+    --bg: #070b16;
+    --soft: #0f1a2e;
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    background-image: linear-gradient(rgba(34,211,238,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,.045) 1px, transparent 1px);
+    background-size: 28px 28px;
+    border: 1px solid #164e63;
+    box-shadow: 0 0 40px rgba(34,211,238,.18);
+  }
+  #paper[data-theme="neon"] .p-logo { border-radius: 4px; background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+  #paper[data-theme="neon"] .p-h1 { text-shadow: 0 0 18px rgba(34,211,238,.35); }
+  #paper[data-theme="neon"] .p-total span:last-child { text-shadow: 0 0 14px rgba(34,211,238,.5); }
+  #paper[data-theme="neon"] .p-doc-title::before { content: "> "; }
+  #paper[data-theme="neon"] .p-rule { box-shadow: 0 0 12px var(--accent); }
+  #paper[data-theme="riso"] {
+    --accent: #ff4d3d;
+    --ink: #16110d;
+    --muted: #5f554b;
+    --line: #d9cfc0;
+    --bg: #fff8e7;
+    --soft: #ffe9d6;
+    font-family: Impact, "Arial Black", "Segoe UI", sans-serif;
+    background-image: radial-gradient(rgba(255,77,61,.09) 1px, transparent 1px);
+    background-size: 7px 7px;
+  }
+  #paper[data-theme="riso"] .p-h1 { font-weight: 900; text-transform: uppercase; letter-spacing: -.02em; }
+  #paper[data-theme="riso"] .p-logo { border-radius: 2px; color: #fff8e7; }
+  #paper[data-theme="riso"] .p-price { border-width: 3px; }
+  #paper[data-theme="riso"] .p-total span:last-child { text-transform: uppercase; }
+  #paper * { box-sizing: border-box; }
+  .p-top { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; }
+  .p-brand { display: flex; gap: 12px; align-items: center; }
+  .p-logo {
+    width: 44px; height: 44px;
+    flex: 0 0 44px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    display: grid; place-items: center;
+    font-size: 15px; font-weight: 800;
+  }
+  .p-from { font-weight: 700; font-size: 15px; }
+  .p-contact { color: var(--muted); font-size: 12px; }
+  .p-doc { text-align: right; }
+  .p-doc-title { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); font-weight: 800; }
+  .p-meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .p-rule { height: 3px; width: 54px; background: var(--accent); border-radius: 3px; margin: 30px 0 22px; }
+  .p-to { color: var(--muted); font-size: 13px; }
+  .p-to b { color: var(--ink); font-weight: 650; }
+  .p-h1 { font-size: 30px; line-height: 1.22; letter-spacing: -.03em; margin: 8px 0 14px; font-weight: 750; }
+  .p-lead { color: var(--muted); font-size: 14px; margin: 0 0 28px; line-height: 1.7; }
+  .p-section { margin: 0 0 28px; }
+  .p-h2 {
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); font-weight: 800;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .p-list { margin: 0; padding-left: 20px; }
+  .p-list li { margin-bottom: 7px; padding-left: 3px; }
+  .p-list li::marker { color: var(--accent); font-weight: 700; }
+  .p-stage { display: flex; gap: 16px; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+  .p-stage:last-child { border-bottom: 0; }
+  .p-stage-term { color: var(--muted); white-space: nowrap; font-size: 13px; }
+  .p-price {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .p-price-row { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; color: var(--muted); font-size: 13px; }
+  .p-price-row span:last-child { color: var(--ink); }
+  .p-total {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+    border-top: 1px solid var(--line);
+    margin-top: 10px; padding-top: 12px;
+    font-weight: 750;
+  }
+  .p-total span:first-child { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .p-total span:last-child { font-size: 24px; color: var(--accent); }
+  .p-note { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  .p-terms { color: var(--muted); font-size: 13px; }
+  .p-sign { margin-top: 34px; display: flex; justify-content: space-between; gap: 20px; align-items: flex-end; }
+  .p-sign-line { border-top: 1px solid var(--line); padding-top: 8px; min-width: 220px; color: var(--muted); font-size: 12px; }
+  .p-sign-line b { display: block; color: var(--ink); font-size: 13px; }
+  .p-foot { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+  @media print {
+    body { background: #fff !important; }
+    body * { visibility: hidden; }
+    #paper, #paper * { visibility: visible; }
+    #paper {
+      position: absolute; left: 0; top: 0;
+      width: 100%; max-width: none;
+      margin: 0; padding: 14mm 16mm;
+      box-shadow: none; border-radius: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .editor, .toolbar, .toast { display: none !important; }
+    .app, .stage, .paper-wrap { display: block; padding: 0; margin: 0; min-height: 0; }
+    .p-section, .p-price { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="editor">
+    <div class="brand">
+      <div class="brand-mark">PF</div>
+      <div>
+        <div class="brand-name">ProposalForge</div>
+        <div class="brand-sub">&gt; proposalforge v1.1 — ready_</div>
+      </div>
+    </div>
+
+    <input type="hidden" data-field="language" value="ru">
+    <input type="hidden" data-field="country" value="RU">
+    <input type="hidden" data-field="taxLabel" value="Налог / НДС">
+
+    <fieldset>
+      <legend data-i18n="sender">Отправитель</legend>
+      <label data-i18n="senderName">Имя или компания</label>
+      <input type="text" data-field="senderName">
+      <div class="grid2">
+        <div>
+          <label>Email</label>
+          <input type="email" data-field="senderEmail">
+        </div>
+        <div>
+          <label data-i18n="site">Сайт</label>
+          <input type="text" data-field="senderSite">
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend data-i18n="clientProject">Клиент и проект</legend>
+      <label data-i18n="clientCompany">Компания клиента</label>
+      <input type="text" data-field="clientCompany">
+      <label data-i18n="contact">Контактное лицо</label>
+      <input type="text" data-field="clientContact">
+      <label data-i18n="projectName">Название проекта</label>
+      <input type="text" data-field="projectTitle">
+      <label data-i18n="introLabel">Введение (через Enter — абзацы)</label>
+      <textarea data-field="intro" rows="4"></textarea>
+      <label data-i18n="validUntilLabel">Действительно до</label>
+      <input type="text" data-field="validUntil" placeholder="например, 31 декабря 2026">
+    </fieldset>
+
+    <fieldset>
+      <legend data-i18n="when">Что и когда</legend>
+      <label data-i18n="deliverablesLabel">Задачи / результат — по строке</label>
+      <textarea data-field="deliverables" rows="5"></textarea>
+      <div class="hint" data-i18n="deliverablesHint">Можно начинать строку с «- » — префикс уберётся.</div>
+      <label data-i18n="stagesLabel">Этапы — по строке, «Название — срок»</label>
+      <textarea data-field="timeline" rows="4"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend data-i18n="templates">Шаблон под нишу</legend>
+      <div class="editor-actions">
+        <button class="btn" type="button" data-template="design" data-i18n="templateDesign">Дизайн</button>
+        <button class="btn" type="button" data-template="dev" data-i18n="templateDev">Разработка</button>
+        <button class="btn" type="button" data-template="consult" data-i18n="templateConsult">Консалтинг</button>
+        <button class="btn" type="button" data-template="build" data-i18n="templateBuild">Стройка</button>
+      </div>
+      <div class="hint" data-i18n="templatesHint">Подставит задачи, этапы и стартовую цену — вы сможете всё подправить.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend data-i18n="pricing">Стоимость</legend>
+      <div class="radio-row">
+        <label><input type="radio" name="priceMode" value="fixed" data-field="priceMode"> <span data-i18n="fixedMode">Фиксированная</span></label>
+        <label><input type="radio" name="priceMode" value="hourly" data-field="priceMode"> <span data-i18n="hourlyMode">Почасово</span></label>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <div>
+          <label data-i18n="fixedPrice">Фикс. цена</label>
+          <input type="number" min="0" step="1" data-field="fixedPrice">
+        </div>
+        <div>
+          <label data-i18n="currency">Валюта</label>
+          <select data-field="currency">
+            <option value="RUB">RUB ₽</option>
+            <option value="USD">USD $</option>
+            <option value="EUR">EUR €</option>
+            <option value="KZT">KZT ₸</option>
+            <option value="BYN">BYN Br</option>
+            <option value="GBP">GBP £</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label data-i18n="rate">Ставка / час</label>
+          <input type="number" min="0" step="1" data-field="hourlyRate">
+        </div>
+        <div>
+          <label data-i18n="hours">Часов</label>
+          <input type="number" min="0" step="1" data-field="hours">
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label data-i18n="discountLabel">Скидка, %</label>
+          <input type="number" min="0" max="100" step="1" data-field="discount">
+        </div>
+        <div>
+          <label data-i18n="taxLabel">Налог / НДС, %</label>
+          <input type="number" min="0" step="1" data-field="tax">
+        </div>
+      </div>
+      <label data-i18n="paymentTerms">Условия оплаты</label>
+      <textarea data-field="paymentTerms" rows="3"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend data-i18n="designTheme">Оформление</legend>
+      <div class="grid2">
+        <div>
+          <label data-i18n="themeLabel">Тема</label>
+          <select data-field="theme">
+            <option value="classic" data-i18n="classic">Классика</option>
+            <option value="medieval" data-i18n="medieval">Средневековье</option>
+            <option value="neon" data-i18n="neon">IT-неон</option>
+            <option value="riso" data-i18n="riso">Ризография</option>
+          </select>
+        </div>
+        <div>
+          <label data-i18n="accentLabel">Акцент</label>
+          <input type="text" data-field="accent" placeholder="#2563eb">
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="editor-actions">
+      <button class="btn" id="sampleBtn" data-i18n="sample">Заполнить примером</button>
+      <button class="btn" id="clearBtn" data-i18n="clear">Очистить</button>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="toolbar">
+      <div class="toolbar-title" data-i18n="preview">Предпросмотр</div>
+      <button class="btn" id="settingsBtn" type="button" data-i18n="settingsBtn">⚙ Настройки</button>
+      <button class="btn primary" id="copyBtn" data-i18n="copy">Копировать HTML</button>
+      <button class="btn" id="downloadBtn" data-i18n="download">Скачать .html</button>
+      <button class="btn" id="printBtn" data-i18n="print">Печать / PDF</button>
+      <span class="btn" data-auth-state style="cursor:default;box-shadow:none"></span>
+      <button class="btn" type="button" data-auth-open data-i18n="account">Аккаунт</button>
+      <a class="btn" href="../index.html#account" data-i18n="myKp">Мои КП</a>
+      <a class="btn" href="../index.html" data-i18n="home">← На главную</a>
+    </div>
+    <div class="paper-wrap">
+      <article id="paper" data-theme="classic"></article>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<dialog id="settingsDialog">
+  <div class="set-head">
+    <div><span class="mono">// preferences</span><b data-i18n="settings">Настройки</b></div>
+    <button class="set-close" id="settingsClose" type="button" aria-label="Закрыть">×</button>
+  </div>
+  <div class="set-tabs" role="tablist" aria-label="Разделы настроек">
+    <button class="set-tab active" type="button" role="tab" aria-selected="true" data-set-tab="doc" data-i18n="setTabDoc">Документ</button>
+    <button class="set-tab" type="button" role="tab" aria-selected="false" data-set-tab="ui" data-i18n="setTabUi">Интерфейс</button>
+  </div>
+  <div class="set-body">
+    <div class="set-panel active" data-set-panel="doc">
+    <div class="set-section">
+      <h4 data-i18n="languageSection">Язык и страна</h4>
+      <div class="set-grid">
+        <div class="set-field"><label data-i18n="language">Язык документа</label>
+          <select id="setLanguage">
+            <option value="ru">Русский</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div class="set-field"><label data-i18n="country">Страна работы</label>
+          <select id="setCountry">
+            <option value="RU">🇷🇺 Россия</option>
+            <option value="KZ">🇰🇿 Казахстан</option>
+            <option value="BY">🇧🇾 Беларусь</option>
+            <option value="US">🇺🇸 США</option>
+            <option value="EU">🇪🇺 Европа</option>
+            <option value="GB">🇬🇧 Великобритания</option>
+          </select>
+        </div>
+      </div>
+      <div class="set-note" id="countryHint" data-i18n="countryHint">Страна автоматически подставляет валюту и ставку налога. Поля можно изменить вручную.</div>
+    </div>
+
+    <div class="set-section">
+      <h4 data-i18n="themeSection">Тема документа</h4>
+      <div class="set-swatches">
+        <button class="theme-card active" type="button" data-set-theme="classic"><i style="background:#fff;border:1px solid #cbd5e1"></i><b data-i18n="classic">Классика</b></button>
+        <button class="theme-card" type="button" data-set-theme="medieval"><i style="background:#f2e2c4;border:3px double #8b1e1e"></i><b data-i18n="medieval">Средневековье</b></button>
+        <button class="theme-card" type="button" data-set-theme="neon"><i style="background:#070b16;border:1px solid #22d3ee"></i><b data-i18n="neon">IT-неон</b></button>
+        <button class="theme-card" type="button" data-set-theme="riso"><i style="background:#fff8e7;border:2px solid #ff4d3d"></i><b data-i18n="riso">Ризография</b></button>
+      </div>
+    </div>
+
+    <div class="set-section">
+      <h4 data-i18n="accentSection">Акцентный цвет</h4>
+      <div class="set-grid">
+        <div class="set-field"><label data-i18n="color">Цвет</label><input id="setAccent" type="color" value="#2563eb"></div>
+        <div class="set-field"><label>HEX</label><input id="setAccentHex" type="text" value="#2563eb" maxlength="7"></div>
+      </div>
+      <div class="set-swatches" style="grid-template-columns:repeat(6,1fr);margin-top:10px">
+        <button class="theme-card" type="button" data-accent="#2563eb" style="text-align:center"><i style="background:#2563eb"></i></button>
+        <button class="theme-card" type="button" data-accent="#22d3ee" style="text-align:center"><i style="background:#22d3ee"></i></button>
+        <button class="theme-card" type="button" data-accent="#8b1e1e" style="text-align:center"><i style="background:#8b1e1e"></i></button>
+        <button class="theme-card" type="button" data-accent="#059669" style="text-align:center"><i style="background:#059669"></i></button>
+        <button class="theme-card" type="button" data-accent="#ff4d3d" style="text-align:center"><i style="background:#ff4d3d"></i></button>
+        <button class="theme-card" type="button" data-accent="#7c3aed" style="text-align:center"><i style="background:#7c3aed"></i></button>
+      </div>
+    </div>
+
+    </div>
+    <div class="set-panel" data-set-panel="ui">
+      <div class="set-section">
+        <h4 data-i18n="interfaceSection">Интерфейс</h4>
+        <div class="set-grid">
+          <div class="set-field"><label data-i18n="uiTheme">Тема приложения</label>
+            <select id="setUiTheme">
+              <option value="dark" data-i18n="darkUi">IT-тёмная</option>
+              <option value="light" data-i18n="lightUi">Светлая</option>
+            </select>
+          </div>
+        </div>
+        <div class="set-note" data-i18n="uiHint">Тёмная — для долгой работы, светлая — если нужно печатать или показывать экран клиенту.</div>
+      </div>
+    </div>
+  </div>
+  <div class="set-foot">
+    <button class="btn" id="settingsReset" type="button" data-i18n="reset">Сбросить</button>
+    <button class="btn primary" id="settingsApply" type="button" data-i18n="apply">Применить</button>
+  </div>
+</dialog>
+
+<script src="../assets/auth.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'proposalforge.v1';
+  var SETTINGS_KEY = 'pf.settings.v1';
+  var UI_THEME_KEY = 'pf.uiTheme.v1';
+
+  var COUNTRIES = {
+    RU: { name: 'Россия', currency: 'RUB', tax: 20, taxRu: 'Налог / НДС', taxEn: 'VAT', localeRu: 'ru-RU', localeEn: 'en-GB' },
+    KZ: { name: 'Казахстан', currency: 'KZT', tax: 12, taxRu: 'Налог / НДС', taxEn: 'VAT', localeRu: 'ru-RU', localeEn: 'en-GB' },
+    BY: { name: 'Беларусь', currency: 'BYN', tax: 20, taxRu: 'Налог / НДС', taxEn: 'VAT', localeRu: 'ru-RU', localeEn: 'en-GB' },
+    US: { name: 'США', currency: 'USD', tax: 0, taxRu: 'Налог', taxEn: 'Sales tax', localeRu: 'ru-RU', localeEn: 'en-US' },
+    EU: { name: 'Европа', currency: 'EUR', tax: 20, taxRu: 'Налог / НДС', taxEn: 'VAT', localeRu: 'ru-RU', localeEn: 'en-IE' },
+    GB: { name: 'Великобритания', currency: 'GBP', tax: 20, taxRu: 'Налог / НДС', taxEn: 'VAT', localeRu: 'ru-RU', localeEn: 'en-GB' }
+  };
+
+  var I18N = {
+    ru: {
+      sender: 'Отправитель', senderName: 'Имя или компания', site: 'Сайт',
+      clientProject: 'Клиент и проект', clientCompany: 'Компания клиента', contact: 'Контактное лицо',
+      projectName: 'Название проекта', introLabel: 'Введение (через Enter — абзацы)', validUntilLabel: 'Действительно до',
+      when: 'Что и когда', deliverablesLabel: 'Задачи / результат — по строке',
+      deliverablesHint: 'Можно начинать строку с «- » — префикс уберётся.',
+      stagesLabel: 'Этапы — по строке, «Название — срок»',
+      templates: 'Шаблон под нишу', templateDesign: 'Дизайн', templateDev: 'Разработка',
+      templateConsult: 'Консалтинг', templateBuild: 'Стройка',
+      templatesHint: 'Подставит задачи, этапы и стартовую цену — вы сможете всё подправить.',
+      pricing: 'Стоимость', fixedMode: 'Фиксированная', hourlyMode: 'Почасово', fixedPrice: 'Фикс. цена',
+      currency: 'Валюта', rate: 'Ставка / час', hours: 'Часов', discountLabel: 'Скидка, %',
+      taxLabel: 'Налог / НДС, %', paymentTerms: 'Условия оплаты', designTheme: 'Оформление',
+      themeLabel: 'Тема', accentLabel: 'Акцент', sample: 'Заполнить примером', clear: 'Очистить',
+      preview: 'Предпросмотр', settingsBtn: '⚙ Настройки', copy: 'Копировать HTML',
+      download: 'Скачать .html', print: 'Печать / PDF', account: 'Аккаунт', myKp: 'Мои КП', home: '← На главную',
+      settings: 'Настройки', setTabDoc: 'Документ', setTabUi: 'Интерфейс', languageSection: 'Язык и страна', language: 'Язык документа', country: 'Страна работы',
+      countryHint: 'Страна автоматически подставляет валюту и ставку налога. Поля можно изменить вручную.',
+      themeSection: 'Тема документа', accentSection: 'Акцентный цвет', color: 'Цвет',
+      interfaceSection: 'Интерфейс', uiTheme: 'Тема приложения', uiHint: 'Тёмная — для долгой работы, светлая — если нужно печатать или показывать экран клиенту.', darkUi: 'IT-тёмная', lightUi: 'Светлая',
+      reset: 'Сбросить', apply: 'Применить', classic: 'Классика', medieval: 'Средневековье',
+      neon: 'IT-неон', riso: 'Ризография',
+      docTitle: 'Коммерческое предложение', preparedFor: 'Подготовлено для:', scope: 'Что будет сделано',
+      timelineTitle: 'Этапы и сроки', cost: 'Стоимость', fixed: 'Фиксированная стоимость',
+      discount: 'Скидка', tax: 'Налог / НДС', total: 'Итого', signature: 'Подпись и дата',
+      approved: 'Согласовано', client: 'Клиент', yourName: 'Ваше имя', prepared: 'Предложение подготовлено',
+      validUntilWord: 'до', hourShort: 'ч'
+    },
+    en: {
+      sender: 'Sender', senderName: 'Name or company', site: 'Website',
+      clientProject: 'Client and project', clientCompany: 'Client company', contact: 'Contact person',
+      projectName: 'Project name', introLabel: 'Introduction (Enter for paragraphs)', validUntilLabel: 'Valid until',
+      when: 'Scope and timing', deliverablesLabel: 'Deliverables — one per line',
+      deliverablesHint: 'Lines can start with "- " — the prefix is removed.',
+      stagesLabel: 'Milestones — one per line, "Name — deadline"',
+      templates: 'Niche template', templateDesign: 'Design', templateDev: 'Development',
+      templateConsult: 'Consulting', templateBuild: 'Construction',
+      templatesHint: 'Fills tasks, milestones and a starting price — you can edit everything.',
+      pricing: 'Pricing', fixedMode: 'Fixed price', hourlyMode: 'Hourly', fixedPrice: 'Fixed price',
+      currency: 'Currency', rate: 'Rate / hour', hours: 'Hours', discountLabel: 'Discount, %',
+      taxLabel: 'Tax / VAT, %', paymentTerms: 'Payment terms', designTheme: 'Appearance',
+      themeLabel: 'Theme', accentLabel: 'Accent', sample: 'Fill example', clear: 'Clear',
+      preview: 'Preview', settingsBtn: '⚙ Settings', copy: 'Copy HTML',
+      download: 'Download .html', print: 'Print / PDF', account: 'Account', myKp: 'My proposals', home: '← Home',
+      settings: 'Settings', setTabDoc: 'Document', setTabUi: 'Interface', languageSection: 'Language and country', language: 'Document language', country: 'Working country',
+      countryHint: 'Country sets currency and tax rate by default. You can edit both manually.',
+      themeSection: 'Document theme', accentSection: 'Accent color', color: 'Color',
+      interfaceSection: 'Interface', uiTheme: 'App theme', uiHint: 'Dark is easier for long sessions; light is better when printing or showing the screen to a client.', darkUi: 'IT dark', lightUi: 'Light',
+      reset: 'Reset', apply: 'Apply', classic: 'Classic', medieval: 'Medieval',
+      neon: 'IT neon', riso: 'Risograph',
+      docTitle: 'Commercial proposal', preparedFor: 'Prepared for:', scope: 'What will be done',
+      timelineTitle: 'Timeline', cost: 'Cost', fixed: 'Fixed price',
+      discount: 'Discount', tax: 'Tax', total: 'Total', signature: 'Signature and date',
+      approved: 'Approved', client: 'Client', yourName: 'Your name', prepared: 'Proposal prepared',
+      validUntilWord: 'until', hourShort: 'h'
+    }
+  };
+
+  var proposalId;
+  try { proposalId = localStorage.getItem('pf.currentProposal'); } catch (e) {}
+  if (!proposalId) proposalId = 'kp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+  var paper = document.getElementById('paper');
+  var toastEl = document.getElementById('toast');
+  var toastTimer;
+
+  function hiddenField(key) {
+    var node = document.querySelector('[data-field="' + key + '"]');
+    return node ? node.value : '';
+  }
+
+  function tr(key) {
+    var lang = hiddenField('language') === 'en' ? 'en' : 'ru';
+    return (I18N[lang] && I18N[lang][key]) || I18N.ru[key] || key;
+  }
+
+  function currentLocale() {
+    var lang = hiddenField('language') === 'en' ? 'en' : 'ru';
+    var country = COUNTRIES[hiddenField('country')] || COUNTRIES.RU;
+    return lang === 'en' ? country.localeEn : country.localeRu;
+  }
+
+  function applyI18n() {
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      var key = nodes[i].getAttribute('data-i18n');
+      var value = tr(key);
+      if (value) nodes[i].textContent = value;
+    }
+  }
+
+  function applyUiTheme(theme) {
+    document.body.setAttribute('data-ui', theme === 'light' ? 'light' : 'dark');
+    try { localStorage.setItem(UI_THEME_KEY, theme === 'light' ? 'light' : 'dark'); } catch (e) {}
+  }
+
+  var SAMPLE = {
+    senderName: 'Анна Соколова',
+    senderEmail: 'anna@studioflow.ru',
+    senderSite: 'studioflow.ru',
+    clientCompany: 'ООО «Горка»',
+    clientContact: 'Иван Петров, отдел маркетинга',
+    projectTitle: 'Редизайн лендинга и настройка аналитики',
+    intro: 'Сейчас лендинг получает трафик, но слабо конвертирует его в заявки: главное обещание теряется на первом экране, а данные по воронке не собраны.\n\nПредлагаю переработать структуру и визуал страницы, а затем настроить аналитику, чтобы вы видели, где именно теряются клиенты.',
+    validUntil: '31 декабря 2026',
+    deliverables: 'Аудит текущего лендинга и трёх конкурентов\nПрототип с новой структурой и главным экраном\nДизайн в вашем фирменном стиле (Figma)\nВёрстка и адаптив под мобильные\nНастройка событий и дашборда в Яндекс.Метрике',
+    timeline: 'Аудит и прототип — 3–5 рабочих дней\nДизайн — 5–7 дней\nВёрстка и аналитика — 5 дней\nИтого — около 3 недель',
+    priceMode: 'fixed',
+    fixedPrice: '180000',
+    hourlyRate: '5000',
+    hours: '40',
+    discount: '5',
+    tax: '0',
+    currency: 'RUB',
+    paymentTerms: '50% аванс после согласования прототипа, 50% после приёмки. Счёт выставляется в течение 2 рабочих дней.',
+    theme: 'classic',
+    accent: '#2563eb',
+    language: 'ru',
+    country: 'RU',
+    taxLabel: 'Налог / НДС'
+  };
+
+  var EMPTY = {
+    senderName: '', senderEmail: '', senderSite: '',
+    clientCompany: '', clientContact: '', projectTitle: '', intro: '', validUntil: '',
+    deliverables: '', timeline: '',
+    priceMode: 'fixed', fixedPrice: '', hourlyRate: '', hours: '', discount: '', tax: '',
+    currency: 'RUB', paymentTerms: '', theme: 'classic', accent: '#2563eb',
+    language: 'ru', country: 'RU', taxLabel: 'Налог / НДС'
+  };
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function lines(value) {
+    return String(value || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+
+  function num(value) {
+    var n = parseFloat(String(value || '').replace(',', '.'));
+    return isFinite(n) ? n : 0;
+  }
+
+  function money(value, currency) {
+    try {
+      return new Intl.NumberFormat(currentLocale(), {
+        style: 'currency', currency: currency, maximumFractionDigits: 0
+      }).format(value);
+    } catch (e) {
+      return Math.round(value) + ' ' + currency;
+    }
+  }
+
+  function readState() {
+    var state = {};
+    var nodes = document.querySelectorAll('[data-field]');
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      var key = node.getAttribute('data-field');
+      if (node.type === 'radio') {
+        if (node.checked) state[key] = node.value;
+      } else if (node.type !== 'checkbox') {
+        state[key] = node.value;
+      }
+    }
+    return state;
+  }
+
+  function fillForm(state) {
+    var nodes = document.querySelectorAll('[data-field]');
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      var key = node.getAttribute('data-field');
+      var value = state[key];
+      if (value === undefined || value === null) value = '';
+      if (node.type === 'radio') {
+        node.checked = (node.value === value);
+      } else {
+        node.value = value;
+      }
+    }
+  }
+
+  function initials(name) {
+    var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return 'PF';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  function today() {
+    try {
+      return new Intl.DateTimeFormat(currentLocale(), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+    } catch (e) {
+      return String(new Date().toLocaleDateString());
+    }
+  }
+
+  function calc(state) {
+    var base = state.priceMode === 'hourly'
+      ? num(state.hourlyRate) * num(state.hours)
+      : num(state.fixedPrice);
+    var discount = Math.min(100, Math.max(0, num(state.discount)));
+    var afterDiscount = base * (1 - discount / 100);
+    var tax = Math.max(0, num(state.tax));
+    return {
+      base: base,
+      discount: discount,
+      afterDiscount: afterDiscount,
+      tax: tax,
+      total: afterDiscount * (1 + tax / 100)
+    };
+  }
+
+  function render() {
+    var s = readState();
+    var c = calc(s);
+    var cur = s.currency || 'RUB';
+    var html = [];
+
+    var contacts = [s.senderEmail, s.senderSite].filter(Boolean).map(esc).join(' &nbsp;·&nbsp; ');
+    html.push('<div class="p-top">');
+    html.push('<div class="p-brand"><div class="p-logo">' + esc(initials(s.senderName)) + '</div><div>');
+    html.push('<div class="p-from">' + (esc(s.senderName) || tr('yourName')) + '</div>');
+    if (contacts) html.push('<div class="p-contact">' + contacts + '</div>');
+    html.push('</div></div>');
+    html.push('<div class="p-doc"><div class="p-doc-title">' + tr('docTitle') + '</div>');
+    html.push('<div class="p-meta">' + esc(today()) + '</div>');
+    if (s.validUntil) html.push('<div class="p-meta">' + tr('validUntilWord') + ' ' + esc(s.validUntil) + '</div>');
+    html.push('</div></div><div class="p-rule"></div>');
+
+    if (s.clientCompany || s.clientContact) {
+      html.push('<div class="p-to">' + tr('preparedFor') + ' <b>' + esc(s.clientCompany || '—') + '</b>');
+      if (s.clientContact) html.push(' &nbsp;·&nbsp; ' + esc(s.clientContact));
+      html.push('</div>');
+    }
+
+    html.push('<h1 class="p-h1">' + (esc(s.projectTitle) || tr('projectName')) + '</h1>');
+
+    var introLines = lines(s.intro);
+    if (introLines.length) {
+      html.push('<div class="p-lead">' + introLines.map(function (line) { return esc(line); }).join('<br><br>') + '</div>');
+    }
+
+    var deliverables = lines(s.deliverables).map(function (line) {
+      return line.replace(/^[-*•]\s*/, '');
+    }).filter(Boolean);
+    if (deliverables.length) {
+      html.push('<section class="p-section"><h2 class="p-h2">' + tr('scope') + '</h2><ol class="p-list">');
+      deliverables.forEach(function (item) { html.push('<li>' + esc(item) + '</li>'); });
+      html.push('</ol></section>');
+    }
+
+    var stages = lines(s.timeline);
+    if (stages.length) {
+      html.push('<section class="p-section"><h2 class="p-h2">' + tr('timelineTitle') + '</h2>');
+      stages.forEach(function (line) {
+        var match = line.match(/^(.*?)\s+[—–-]\s+(.+)$/);
+        html.push('<div class="p-stage"><span>' + esc(match ? match[1] : line) + '</span>');
+        if (match) html.push('<span class="p-stage-term">' + esc(match[2]) + '</span>');
+        html.push('</div>');
+      });
+      html.push('</section>');
+    }
+
+    html.push('<section class="p-price"><h2 class="p-h2" style="border:0;padding:0;margin-bottom:8px">' + tr('cost') + '</h2>');
+    if (s.priceMode === 'hourly') {
+      html.push('<div class="p-price-row"><span>' + money(num(s.hourlyRate), cur) + ' × ' + num(s.hours) + ' ' + tr('hourShort') + '</span><span>' + money(c.base, cur) + '</span></div>');
+    } else {
+      html.push('<div class="p-price-row"><span>' + tr('fixed') + '</span><span>' + money(c.base, cur) + '</span></div>');
+    }
+    if (c.discount > 0) {
+      html.push('<div class="p-price-row"><span>' + tr('discount') + ' ' + c.discount + '%</span><span>−' + money(c.base - c.afterDiscount, cur) + '</span></div>');
+    }
+    if (c.tax > 0) {
+      html.push('<div class="p-price-row"><span>' + esc(s.taxLabel || tr('tax')) + ' ' + c.tax + '%</span><span>+' + money(c.afterDiscount * c.tax / 100, cur) + '</span></div>');
+    }
+    html.push('<div class="p-total"><span>' + tr('total') + '</span><span>' + money(c.total, cur) + '</span></div>');
+    if (s.paymentTerms) html.push('<div class="p-note">' + esc(s.paymentTerms) + '</div>');
+    html.push('</section>');
+
+    html.push('<div class="p-sign"><div class="p-sign-line"><b>' + esc(s.senderName || tr('yourName')) + '</b>' + tr('signature') + '</div>');
+    html.push('<div class="p-sign-line" style="min-width:180px"><b>' + esc(s.clientCompany || tr('client')) + '</b>' + tr('approved') + '</div></div>');
+
+    html.push('<div class="p-foot">' + tr('prepared') + ' ' + esc(today()) + ' · ' + esc(s.senderName || '—') + '</div>');
+
+    var legacyThemes = { light: 'classic', dark: 'neon', forest: 'riso' };
+    var theme = legacyThemes[s.theme] || s.theme || 'classic';
+    paper.setAttribute('data-theme', theme);
+    var accent = /^#[0-9a-fA-F]{6}$/.test(s.accent || '') ? s.accent : '#2563eb';
+    paper.style.setProperty('--accent', accent);
+    paper.innerHTML = html.join('');
+  }
+
+  function save() {
+    var state = readState();
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    if (window.PFAuth && PFAuth.currentUser()) {
+      PFAuth.saveProposal({
+        id: proposalId,
+        title: state.projectTitle || 'Без названия',
+        state: state,
+        html: paper.outerHTML
+      });
+    }
+  }
+
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  function download(filename, text) {
+    var blob = new Blob([text], { type: 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function standaloneHtml() {
+    var css = document.getElementById('proposal-styles').textContent;
+    var title = (document.querySelector('[data-field="projectTitle"]') || {}).value || 'Коммерческое предложение';
+    return '<!doctype html>\n<html lang="ru">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<title>' + esc(title) + '</title>\n' +
+      '<style>body{margin:0;background:#eef2f7}.paper-wrap{max-width:820px;margin:32px auto;padding:0 16px}' + css + '</style>\n' +
+      '</head>\n<body>\n<div class="paper-wrap">' + paper.outerHTML + '</div>\n</body>\n</html>\n';
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('HTML скопирован'); }, fallback);
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand('copy');
+        toast('HTML скопирован');
+      } catch (e) {
+        toast('Не удалось скопировать — используйте «Скачать .html»');
+      }
+      document.body.removeChild(area);
+    }
+  }
+
+  var settingsDialog = document.getElementById('settingsDialog');
+  var countryHint = document.getElementById('countryHint');
+
+  function activateSettingsTab(name) {
+    var tabs = document.querySelectorAll('[data-set-tab]');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle('active', tabs[i].getAttribute('data-set-tab') === name);
+      tabs[i].setAttribute('aria-selected', tabs[i].getAttribute('data-set-tab') === name ? 'true' : 'false');
+    }
+    var panels = document.querySelectorAll('[data-set-panel]');
+    for (var j = 0; j < panels.length; j++) {
+      panels[j].classList.toggle('active', panels[j].getAttribute('data-set-panel') === name);
+    }
+  }
+
+  function updateCountryHint() {
+    var code = document.getElementById('setCountry').value;
+    var country = COUNTRIES[code] || COUNTRIES.RU;
+    countryHint.textContent = country.name + ' → ' + country.currency + ', ' +
+      (document.getElementById('setLanguage').value === 'en' ? country.taxEn : country.taxRu) +
+      ' ' + country.tax + '%. ' + tr('countryHint');
+  }
+
+  function openSettings() {
+    var state = readState();
+    document.getElementById('setLanguage').value = state.language === 'en' ? 'en' : 'ru';
+    document.getElementById('setCountry').value = COUNTRIES[state.country] ? state.country : 'RU';
+    var theme = state.theme || 'classic';
+    var cards = document.querySelectorAll('[data-set-theme]');
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].classList.toggle('active', cards[i].getAttribute('data-set-theme') === theme);
+    }
+    var accent = /^#[0-9a-fA-F]{6}$/.test(state.accent || '') ? state.accent : '#2563eb';
+    document.getElementById('setAccent').value = accent;
+    document.getElementById('setAccentHex').value = accent;
+    var uiTheme = 'dark';
+    try { uiTheme = localStorage.getItem(UI_THEME_KEY) || 'dark'; } catch (e) {}
+    document.getElementById('setUiTheme').value = uiTheme === 'light' ? 'light' : 'dark';
+    updateCountryHint();
+    settingsDialog.showModal();
+  }
+
+  function setCountryDefaults(code, lang) {
+    var country = COUNTRIES[code] || COUNTRIES.RU;
+    document.querySelector('[data-field="currency"]').value = country.currency;
+    document.querySelector('[data-field="tax"]').value = String(country.tax);
+    document.querySelector('[data-field="taxLabel"]').value = lang === 'en' ? country.taxEn : country.taxRu;
+  }
+
+  function applySettings() {
+    var lang = document.getElementById('setLanguage').value === 'en' ? 'en' : 'ru';
+    var country = document.getElementById('setCountry').value;
+    var activeCard = document.querySelector('.theme-card.active[data-set-theme]');
+    var theme = activeCard ? activeCard.getAttribute('data-set-theme') : 'classic';
+    var hex = document.getElementById('setAccentHex').value.trim();
+    if (!/^#[0-9a-fA-F]{6}$/.test(hex)) hex = document.getElementById('setAccent').value;
+    if (!/^#[0-9a-fA-F]{6}$/.test(hex)) hex = '#2563eb';
+
+    document.querySelector('[data-field="language"]').value = lang;
+    document.querySelector('[data-field="country"]').value = country;
+    document.querySelector('[data-field="theme"]').value = theme;
+    document.querySelector('[data-field="accent"]').value = hex;
+    setCountryDefaults(country, lang);
+    applyUiTheme(document.getElementById('setUiTheme').value);
+    applyI18n();
+    render();
+    save();
+    settingsDialog.close();
+    toast(tr('settings') + ': OK');
+  }
+
+  document.getElementById('settingsBtn').addEventListener('click', openSettings);
+  var setTabButtons = document.querySelectorAll('[data-set-tab]');
+  for (var st = 0; st < setTabButtons.length; st++) {
+    setTabButtons[st].addEventListener('click', function () {
+      activateSettingsTab(this.getAttribute('data-set-tab'));
+    });
+  }
+  document.getElementById('settingsClose').addEventListener('click', function () { settingsDialog.close(); });
+  document.getElementById('settingsApply').addEventListener('click', applySettings);
+  document.getElementById('settingsReset').addEventListener('click', function () {
+    document.getElementById('setLanguage').value = 'ru';
+    document.getElementById('setCountry').value = 'RU';
+    document.getElementById('setUiTheme').value = 'dark';
+    document.getElementById('setAccent').value = '#2563eb';
+    document.getElementById('setAccentHex').value = '#2563eb';
+    var cards = document.querySelectorAll('[data-set-theme]');
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].classList.toggle('active', cards[i].getAttribute('data-set-theme') === 'classic');
+    }
+    updateCountryHint();
+    applySettings();
+  });
+  document.getElementById('setLanguage').addEventListener('change', updateCountryHint);
+  document.getElementById('setCountry').addEventListener('change', updateCountryHint);
+  document.getElementById('setAccent').addEventListener('input', function () {
+    document.getElementById('setAccentHex').value = this.value;
+  });
+  document.getElementById('setAccentHex').addEventListener('input', function () {
+    if (/^#[0-9a-fA-F]{6}$/.test(this.value.trim())) document.getElementById('setAccent').value = this.value.trim();
+  });
+  document.querySelectorAll('[data-set-theme]').forEach(function (card) {
+    card.addEventListener('click', function () {
+      document.querySelectorAll('[data-set-theme]').forEach(function (other) { other.classList.remove('active'); });
+      card.classList.add('active');
+    });
+  });
+  document.querySelectorAll('[data-accent]').forEach(function (card) {
+    card.addEventListener('click', function () {
+      var color = card.getAttribute('data-accent');
+      document.getElementById('setAccent').value = color;
+      document.getElementById('setAccentHex').value = color;
+    });
+  });
+
+  document.addEventListener('input', function (event) {
+    if (event.target && event.target.hasAttribute && event.target.hasAttribute('data-field')) {
+      render();
+      save();
+    }
+  });
+  document.addEventListener('change', function (event) {
+    if (event.target && event.target.hasAttribute && event.target.hasAttribute('data-field')) {
+      render();
+      save();
+    }
+  });
+
+  var TEMPLATES = {
+    design: {
+      projectTitle: 'Дизайн лендинга под ваш продукт',
+      intro: 'Нужна страница, которая объясняет ценность продукта за первые пять секунд и подталкивает к заявке.\n\nПредлагаю переработать структуру, визуал и адаптив — без лишних элементов, которые мешают продаже.',
+      deliverables: 'Аудит текущей страницы и конкурентов\nПрототип с новой структурой\nВизуальный дизайн в Figma\nАдаптивные макеты для мобильных\nГайд по компонентам для разработчиков',
+      timeline: 'Аудит и прототип — 3 дня\nДизайн — 5 дней\nАдаптив и гайд — 3 дня',
+      priceMode: 'fixed', fixedPrice: '150000', hourlyRate: '6000', hours: '30',
+      currency: 'RUB', paymentTerms: '50% аванс, 50% после приёмки.'
+    },
+    dev: {
+      projectTitle: 'Разработка веб-приложения',
+      intro: 'Требуется рабочий MVP с ключевыми сценариями и возможностью быстро добавлять новые функции.\n\nПредлагаю спроектировать архитектуру, собрать основу и передать код с документацией.',
+      deliverables: 'Техническое задание и схема архитектуры\nБэкенд: API и база данных\nФронтенд: интерфейс и адаптив\nАвтотесты и деплой\nДокументация и инструкция по запуску',
+      timeline: 'Проектирование — 1 неделя\nРазработка — 3 недели\nТесты и деплой — 1 неделя',
+      priceMode: 'hourly', fixedPrice: '450000', hourlyRate: '7000', hours: '70',
+      currency: 'RUB', paymentTerms: 'Еженедельные платежи по фактическим часам.'
+    },
+    consult: {
+      projectTitle: 'Стратегическая сессия и план роста',
+      intro: 'Нужно разобраться, где теряются деньги и какие действия дадут максимальный эффект в ближайшие три месяца.\n\nПредлагаю провести сессию, проанализировать данные и подготовить конкретный план с метриками.',
+      deliverables: 'Предварительный анализ метрик\nСтратегическая сессия 3 часа\nОтчёт с приоритетами и рисками\nПлан на 90 дней с ответственными\nОдна встреча для защиты плана',
+      timeline: 'Анализ — 2 дня\nСессия — 1 день\nОтчёт и план — 3 дня',
+      priceMode: 'fixed', fixedPrice: '90000', hourlyRate: '9000', hours: '12',
+      currency: 'RUB', paymentTerms: '100% предоплата.'
+    },
+    build: {
+      projectTitle: 'Ремонт и отделка помещения',
+      intro: 'Требуется подготовить помещение к эксплуатации с соблюдением сроков и бюджета.\n\nПредлагаю составить смету, закупить материалы и выполнить работы с поэтапной сдачей.',
+      deliverables: 'Замер и смета материалов\nДемонтаж и подготовка поверхностей\nИнженерные работы\nОтделка и монтаж\nУборка и сдача объекта',
+      timeline: 'Замер и смета — 2 дня\nЧерновые работы — 5 дней\nОтделка — 7 дней',
+      priceMode: 'fixed', fixedPrice: '320000', hourlyRate: '4000', hours: '80',
+      currency: 'RUB', paymentTerms: 'Аванс 30%, оплата по этапам.'
+    }
+  };
+
+  document.querySelectorAll('[data-template]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var template = TEMPLATES[button.getAttribute('data-template')];
+      if (!template) return;
+      var state = readState();
+      Object.keys(template).forEach(function (key) { state[key] = template[key]; });
+      fillForm(state);
+      render();
+      save();
+      toast('Шаблон загружен');
+    });
+  });
+
+  document.getElementById('sampleBtn').addEventListener('click', function () {
+    fillForm(SAMPLE);
+    applyI18n();
+    render();
+    save();
+    toast(tr('sample'));
+  });
+  document.getElementById('clearBtn').addEventListener('click', function () {
+    var current = readState();
+    var clean = Object.assign({}, EMPTY, {
+      language: current.language, country: current.country,
+      taxLabel: current.taxLabel, theme: current.theme, accent: current.accent
+    });
+    fillForm(clean);
+    render();
+    save();
+    toast(tr('clear'));
+  });
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    copyText(paper.outerHTML);
+  });
+  document.getElementById('downloadBtn').addEventListener('click', function () {
+    var name = (document.querySelector('[data-field="projectTitle"]') || {}).value || 'predlozhenie';
+    var file = name.toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 40) || 'predlozhenie';
+    download('kp-' + file + '.html', standaloneHtml());
+    toast('Файл скачан');
+  });
+  document.getElementById('printBtn').addEventListener('click', function () {
+    window.print();
+  });
+
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  var initialUi = 'dark';
+  try { initialUi = localStorage.getItem(UI_THEME_KEY) || 'dark'; } catch (e) {}
+  applyUiTheme(initialUi);
+  fillForm(saved && typeof saved === 'object' ? Object.assign({}, SAMPLE, saved) : SAMPLE);
+  applyI18n();
+  render();
+})();
+</script>
+</body>
+</html>
