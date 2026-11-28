@@ -10,7 +10,7 @@
 - Кнопка «Установить» в шапке лендинга, появляется при поддержке `beforeinstallprompt`.
 - `install-desktop.ps1`: создаёт ярлык ProposalForge на рабочем столе и в меню Пуск, открывает генератор в отдельном окне Chrome/Edge; флаг `-Local` для локального файла.
 - Инструкция [docs/DESKTOP.md](docs/DESKTOP.md) на RU/EN.
-- Настроен собственный домен `proposalforgfrilans.com`: `CNAME` в репозитории и GitHub Pages; DNS и покупка домена остаются за владельцем.
+- Подготовлен `CNAME` для `proposalforgfrilans.com`. GitHub Pages остаётся на `github.io`, пока домен не куплен и DNS не настроен.
 - Добавлены Mermaid-схемы работы в [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) и обновлён [docs/ROADMAP.md](docs/ROADMAP.md) с планами v1.5/v1.6/v2.0.
 
 ## [1.3.5] — 2026-11-28

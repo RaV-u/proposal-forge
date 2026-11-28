@@ -41,7 +41,7 @@
 
 - [x] PWA-манифест, иконки 192/512/ICO, офлайн-кэш через service worker
 - [x] Кнопка «Установить» и отдельное окно через `install-desktop.ps1`
-- [x] Свой домен `proposalforgfrilans.com`: `CNAME` и настройка GitHub Pages
+- [x] Подготовлен `CNAME` для `proposalforgfrilans.com`; включение после DNS
 - [x] GitHub-скаффолдинг: issue forms, PR template, CODE_OF_CONDUCT, SECURITY
 - [x] Проверки inline-скриптов и локальных ссылок
 - [ ] Опубликовать `.github/workflows/*` после получения токена с `workflow` scope
