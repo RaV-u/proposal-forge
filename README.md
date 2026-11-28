@@ -22,6 +22,7 @@ Writing the same proposal from scratch takes 20–40 minutes: structure, price, 
 ## What it does
 
 - Live preview while you type. No "Refresh" button.
+- Editable proposal number, issue date and validity date, with a generated yearly proposal number.
 - Fixed price or rate × hours, plus discount, tax and currency (RUB, USD, EUR, KZT, BYN, GBP).
 - Deliverables and milestones as plain lines; the document formats them into lists and a timeline.
 - Four document themes: classic, medieval, IT neon, risograph. Plus a custom accent color.
