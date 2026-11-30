@@ -28,7 +28,7 @@ Writing the same proposal from scratch takes 20–40 minutes: structure, price, 
 - Settings in one dialog: document language (RU/EN), working country, currency, tax, theme, accent and app theme.
 - Country presets set currency and tax; everything is saved with the proposal.
 - Four niche templates: design, development, consulting, construction.
-- Export as one self-contained HTML file, copy the markup, or print to PDF.
+- Export as one self-contained HTML file, copy the markup, or print to a paginated PDF with page numbers and print-safe sections.
 - Draft autosave and a "Fill example" button.
 - Signup with a six-digit code. In demo mode the code is shown on screen; passwords are hashed with PBKDF2 + salt via Web Crypto and never leave the browser.
 - Local account: saved proposals, open and delete, autosave on every edit.
